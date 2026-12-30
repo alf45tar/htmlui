@@ -22,7 +22,7 @@ vi.mock("react-router", async () => {
 });
 
 // Helper function to render component with required providers
-const renderWithProviders = (component) => {
+const renderWithProviders = (component, contextOverrides = {}) => {
   const mockUIPreferences = {
     theme: "light",
     showIdenticalSnapshots: false,
@@ -32,7 +32,9 @@ const renderWithProviders = (component) => {
 
   return render(
     <BrowserRouter>
-      <UIPreferencesContext.Provider value={mockUIPreferences}>{component}</UIPreferencesContext.Provider>
+      <UIPreferencesContext.Provider value={{ ...mockUIPreferences, ...contextOverrides }}>
+        {component}
+      </UIPreferencesContext.Provider>
     </BrowserRouter>,
   );
 };
@@ -88,6 +90,7 @@ describe("SnapshotHistory", () => {
     });
 
     // Check that basic elements are rendered
+    expect(screen.queryByText(/^Page Size:/)).not.toBeInTheDocument();
     expect(screen.getByText("testuser@testhost:/test/path")).toBeInTheDocument();
     expect(screen.getByText("Return")).toBeInTheDocument();
     expect(screen.getByText("Select All")).toBeInTheDocument();
@@ -180,7 +183,7 @@ describe("SnapshotHistory", () => {
     renderWithProviders(<SnapshotHistory />);
 
     await waitFor(() => {
-      expect(screen.getByText("Selected")).toBeInTheDocument();
+      expect(screen.queryByText("Selected")).not.toBeInTheDocument();
     });
 
     // Check all table headers
@@ -190,6 +193,33 @@ describe("SnapshotHistory", () => {
     expect(screen.getByText("Size")).toBeInTheDocument();
     expect(screen.getByText("Files")).toBeInTheDocument();
     expect(screen.getByText("Dirs")).toBeInTheDocument();
+  });
+
+  it("right-aligns numeric columns and formats counts with thousands separators", async () => {
+    axios.get.mockResolvedValue({
+      data: {
+        snapshots: [
+          {
+            id: "snap1",
+            startTime: "2023-01-01T12:00:00Z",
+            rootID: "root1",
+            summary: { size: 1_000_000, files: 12_345, dirs: 67_890 },
+            retention: [],
+            pins: [],
+          },
+        ],
+      },
+    });
+    renderWithProviders(<SnapshotHistory />, { pageSize: 10 });
+
+    await waitFor(() => {
+      expect(screen.getByText("12,345")).toBeInTheDocument();
+      expect(screen.getByText("67,890")).toBeInTheDocument();
+    });
+
+    for (const header of ["Size", "Files", "Dirs"]) {
+      expect(screen.getByRole("columnheader", { name: header })).toHaveStyle({ textAlign: "right" });
+    }
   });
 
   it("should render CLI command button", async () => {
@@ -407,7 +437,7 @@ describe("SnapshotHistory", () => {
       renderWithProviders(<SnapshotHistory />);
 
       await waitFor(() => {
-        expect(screen.getByText("Selected")).toBeInTheDocument();
+        expect(screen.queryByText("Selected")).not.toBeInTheDocument();
         expect(screen.getByText("Start time")).toBeInTheDocument();
         expect(screen.getByText("Root")).toBeInTheDocument();
         expect(screen.getByText("Retention")).toBeInTheDocument();

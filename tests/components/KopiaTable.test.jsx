@@ -125,6 +125,36 @@ describe("KopiaTable", () => {
       expect(screen.queryByText("Item 11")).not.toBeInTheDocument();
     });
 
+    it("uses the available viewport height instead of a fixed page size", () => {
+      const data = createSampleData(50);
+      const getBoundingClientRect = vi
+        .spyOn(HTMLElement.prototype, "getBoundingClientRect")
+        .mockImplementation(function () {
+          if (this.matches("table")) {
+            return { top: 100, height: 300 };
+          }
+          if (this.matches("thead tr")) {
+            return { top: 100, height: 30 };
+          }
+          if (this.matches("tbody tr")) {
+            return { top: 130, height: 20 };
+          }
+          return { top: 0, height: 0 };
+        });
+
+      renderWithContext(<KopiaTable columns={sampleColumns} data={data} fitToAvailableHeight />, mockContext);
+
+      const rowsWithoutPagination = Math.floor((window.innerHeight - 100 - 16 - 30) / 20);
+      const expectedRows = Math.floor((window.innerHeight - 100 - 16 - 30 - 48) / 20);
+      expect(rowsWithoutPagination).toBeLessThan(data.length);
+      expect(screen.getAllByRole("row")).toHaveLength(expectedRows + 1);
+      expect(screen.getByText(`Item ${expectedRows}`)).toBeInTheDocument();
+      expect(screen.queryByText(`Item ${expectedRows + 1}`)).not.toBeInTheDocument();
+      expect(screen.queryByText(/^Page Size:/)).not.toBeInTheDocument();
+
+      getBoundingClientRect.mockRestore();
+    });
+
     it("navigates to next page correctly", async () => {
       const user = userEvent.setup();
       const data = createSampleData(25);

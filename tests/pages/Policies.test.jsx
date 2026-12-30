@@ -178,12 +178,13 @@ describe("Policies component - loaded state", () => {
     });
   });
 
-  test("shows page size dropdown from KopiaTable", async () => {
+  test("uses height-fit pagination instead of a fixed page size", async () => {
     renderWithProviders(<Policies />);
 
     await waitFor(() => {
-      expect(screen.getByText("Page Size: 10")).toBeInTheDocument();
+      expect(screen.getByTestId("show-cli-button")).toBeInTheDocument();
     });
+    expect(screen.queryByText(/^Page Size:/)).not.toBeInTheDocument();
   });
 });
 

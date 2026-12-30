@@ -5,6 +5,8 @@ import axios from "axios";
 import { React, Component } from "react";
 import { Navbar, Nav, Container } from "react-bootstrap";
 import { BrowserRouter as Router, NavLink, Navigate, Route, Routes } from "react-router";
+import { faCog } from "@fortawesome/free-solid-svg-icons";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { Policy } from "./pages/Policy";
 import { Preferences } from "./pages/Preferences";
 import { Policies } from "./pages/Policies";
@@ -114,67 +116,92 @@ export default class App extends Component {
       <Router>
         <AppContext value={this}>
           <UIPreferenceProvider initalValue={uiPrefs}>
-            <Navbar expand="sm" variant="light">
-              <Navbar.Brand href="/">
-                <img src="/kopia-flat.svg" className="App-logo" alt="logo" />
-              </Navbar.Brand>
-              <Navbar.Toggle aria-controls="basic-navbar-nav" />
-              <Navbar.Collapse id="basic-navbar-nav">
-                <Nav className="me-auto">
-                  <span className="d-inline-block" data-toggle="tooltip" title="Repository is not connected">
-                    <NavLink
-                      data-testid="tab-snapshots"
-                      title=""
-                      data-title="Snapshots"
-                      className={isRepositoryConnected ? "nav-link" : "nav-link disabled"}
-                      to="/snapshots"
-                    >
-                      Snapshots
-                    </NavLink>
+            <Navbar expand="lg" variant="light" className="app-navbar">
+              <Container fluid className="app-navbar-inner">
+                <Navbar.Brand href="/" className="app-brand">
+                  <img src="/kopia-flat.svg" className="App-logo" alt="" />
+                  <span className="app-brand-copy">
+                    <strong>Kopia</strong>
+                    <small>Backup console</small>
                   </span>
-                  <span className="d-inline-block" data-toggle="tooltip" title="Repository is not connected">
-                    <NavLink
-                      data-testid="tab-policies"
-                      title=""
-                      data-title="Policies"
-                      className={isRepositoryConnected ? "nav-link" : "nav-link disabled"}
-                      to="/policies"
+                </Navbar.Brand>
+                <Navbar.Toggle aria-controls="basic-navbar-nav" aria-label="Toggle navigation" />
+                <Navbar.Collapse id="basic-navbar-nav">
+                  <Nav className="app-nav ms-lg-auto">
+                    <span
+                      className="d-inline-block"
+                      data-toggle="tooltip"
+                      title={isRepositoryConnected ? "" : "Repository is not connected"}
                     >
-                      Policies
-                    </NavLink>
-                  </span>
-                  <span className="d-inline-block" data-toggle="tooltip" title="Repository is not connected">
-                    <NavLink
-                      data-testid="tab-tasks"
-                      title=""
-                      data-title="Tasks"
-                      className={isRepositoryConnected ? "nav-link" : "nav-link disabled"}
-                      to="/tasks"
+                      <NavLink
+                        data-testid="tab-snapshots"
+                        title=""
+                        data-title="Snapshots"
+                        className={isRepositoryConnected ? "nav-link" : "nav-link disabled"}
+                        to="/snapshots"
+                      >
+                        Snapshots
+                      </NavLink>
+                    </span>
+                    <span
+                      className="d-inline-block"
+                      data-toggle="tooltip"
+                      title={isRepositoryConnected ? "" : "Repository is not connected"}
                     >
-                      Tasks
-                      <>{runningTaskCount > 0 && <>({runningTaskCount})</>}</>
+                      <NavLink
+                        data-testid="tab-policies"
+                        title=""
+                        data-title="Policies"
+                        className={isRepositoryConnected ? "nav-link" : "nav-link disabled"}
+                        to="/policies"
+                      >
+                        Policies
+                      </NavLink>
+                    </span>
+                    <span
+                      className="d-inline-block"
+                      data-toggle="tooltip"
+                      title={isRepositoryConnected ? "" : "Repository is not connected"}
+                    >
+                      <NavLink
+                        data-testid="tab-tasks"
+                        title=""
+                        data-title="Tasks"
+                        className={isRepositoryConnected ? "nav-link" : "nav-link disabled"}
+                        to="/tasks"
+                      >
+                        Tasks
+                        <>{runningTaskCount > 0 && <>({runningTaskCount})</>}</>
+                      </NavLink>
+                    </span>
+                  </Nav>
+                </Navbar.Collapse>
+                <div className="app-header-actions">
+                  <Nav className="app-nav preferences-nav">
+                    <NavLink
+                      data-testid="tab-preferences"
+                      data-title="Preferences"
+                      className="nav-link nav-link-icon"
+                      to="/preferences"
+                      aria-label="Preferences"
+                      title="Preferences"
+                    >
+                      <FontAwesomeIcon icon={faCog} aria-hidden="true" />
                     </NavLink>
-                  </span>
-                  <NavLink data-testid="tab-repo" data-title="Repository" className="nav-link" to="/repo">
-                    Repository
-                  </NavLink>
+                  </Nav>
                   <NavLink
-                    data-testid="tab-preferences"
-                    data-title="Preferences"
-                    className="nav-link"
-                    to="/preferences"
+                    to="/repo"
+                    className={`repository-status ${isRepositoryConnected ? "is-connected" : ""}`}
+                    aria-label="Open repository settings"
                   >
-                    Preferences
+                    <span className="repository-status-dot" aria-hidden="true" />
+                    <span>{this.state.repoDescription || "No repository connected"}</span>
                   </NavLink>
-                </Nav>
-              </Navbar.Collapse>
+                </div>
+              </Container>
             </Navbar>
 
-            <Container fluid>
-              <NavLink to="/repo" style={{ color: "inherit", textDecoration: "inherit" }}>
-                <h5 className="mb-4">{this.state.repoDescription}</h5>
-              </NavLink>
-
+            <Container fluid as="main" className="app-main">
               <Routes>
                 <Route path="snapshots" element={<Snapshots />} />
                 <Route path="snapshots/new" element={<SnapshotCreate />} />

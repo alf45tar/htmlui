@@ -6,7 +6,7 @@ import { stateProperty, isInvalidNumber, valueToNumber } from ".";
 export function RequiredNumberField(component, label, name, props = {}) {
   return (
     <Form.Group as={Col}>
-      <Form.Label>{label}</Form.Label>
+      <Form.Label className="required">{label}</Form.Label>
       <Form.Control
         size="sm"
         name={name}

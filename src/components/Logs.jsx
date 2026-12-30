@@ -15,16 +15,26 @@ export class Logs extends Component {
 
     this.fetchLog = this.fetchLog.bind(this);
     this.interval = window.setInterval(this.fetchLog, 3000);
+    this.logsTableRef = React.createRef();
     this.messagesEndRef = React.createRef();
+    this.updateAvailableHeight = this.updateAvailableHeight.bind(this);
     this.scrollToBottom = this.scrollToBottom.bind(this);
   }
 
   componentDidMount() {
+    window.addEventListener("resize", this.updateAvailableHeight);
+    window.visualViewport?.addEventListener("resize", this.updateAvailableHeight);
     this.fetchLog();
     this.scrollToBottom();
   }
 
+  componentDidUpdate() {
+    this.updateAvailableHeight();
+  }
+
   componentWillUnmount() {
+    window.removeEventListener("resize", this.updateAvailableHeight);
+    window.visualViewport?.removeEventListener("resize", this.updateAvailableHeight);
     window.clearInterval(this.interval);
   }
 
@@ -92,6 +102,28 @@ export class Logs extends Component {
     return "";
   }
 
+  updateAvailableHeight() {
+    const logsTable = this.logsTableRef.current;
+    if (!logsTable) {
+      return;
+    }
+
+    logsTable.style.height = "auto";
+    const contentHeight = logsTable.scrollHeight;
+    const viewport = window.visualViewport;
+    const viewportBottomEdge = viewport ? viewport.offsetTop + viewport.height : window.innerHeight;
+    const footer = document.getElementById("appVersion");
+    const footerBounds = footer?.getBoundingClientRect();
+    const viewportBottom = footerBounds?.height
+      ? Math.min(viewportBottomEdge - footerBounds.height, footerBounds.top)
+      : viewportBottomEdge;
+    const appMain = logsTable.closest(".app-main");
+    const bottomPadding = appMain ? Number.parseFloat(window.getComputedStyle(appMain).paddingBottom) : 16;
+    const availableHeight = viewportBottom - logsTable.getBoundingClientRect().top - bottomPadding;
+
+    logsTable.style.height = contentHeight > availableHeight ? `${Math.max(0, availableHeight)}px` : "";
+  }
+
   scrollToBottom() {
     const c = this.messagesEndRef.current;
     if (c) {
@@ -110,7 +142,7 @@ export class Logs extends Component {
 
     if (logs) {
       return (
-        <div className="logs-table">
+        <div className="logs-table" ref={this.logsTableRef}>
           <Table size="sm" bordered hover>
             <tbody>
               {logs.map((v) => (

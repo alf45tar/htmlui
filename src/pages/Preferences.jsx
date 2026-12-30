@@ -43,6 +43,7 @@ export function Preferences() {
                 value={fontSize}
                 onChange={(e) => setFontSize(e.target.value)}
               >
+                <option value="fs-7">tiny</option>
                 <option value="fs-6">small</option>
                 <option value="fs-5">medium</option>
                 <option value="fs-4">large</option>

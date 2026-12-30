@@ -84,6 +84,67 @@ describe("Logs Component", () => {
     expect(screen.getByText(/Third log message with params/)).toBeInTheDocument();
   });
 
+  it("expands the log area without pushing the footer below the viewport", async () => {
+    axiosMock.onGet("/api/v1/tasks/test-task-123/logs").reply(200, mockLogsResponse);
+
+    const { container } = render(<Logs taskID="test-task-123" />);
+
+    await waitFor(() => {
+      expect(screen.getByText(/First log message/)).toBeInTheDocument();
+    });
+
+    container.classList.add("app-main");
+    container.style.paddingBottom = "34px";
+    const logsTable = container.querySelector(".logs-table");
+    const footer = document.createElement("div");
+    footer.id = "appVersion";
+    document.body.appendChild(footer);
+
+    const bounds = vi.spyOn(logsTable, "getBoundingClientRect").mockReturnValue({ top: 200 });
+    const footerBounds = vi.spyOn(footer, "getBoundingClientRect").mockReturnValue({
+      top: window.innerHeight - 40,
+      height: 40,
+    });
+    Object.defineProperty(logsTable, "scrollHeight", { configurable: true, value: 1000 });
+
+    window.dispatchEvent(new Event("resize"));
+
+    const viewportBottomEdge = window.visualViewport
+      ? window.visualViewport.offsetTop + window.visualViewport.height
+      : window.innerHeight;
+    expect(logsTable.style.height).toBe(`${Math.max(0, viewportBottomEdge - 40 - 200 - 34)}px`);
+    bounds.mockRestore();
+    footerBounds.mockRestore();
+    footer.remove();
+  });
+
+  it("does not fill the remaining viewport when the logs fit", async () => {
+    axiosMock.onGet("/api/v1/tasks/test-task-123/logs").reply(200, mockLogsResponse);
+
+    const { container } = render(<Logs taskID="test-task-123" />);
+
+    await waitFor(() => {
+      expect(screen.getByText(/First log message/)).toBeInTheDocument();
+    });
+
+    const logsTable = container.querySelector(".logs-table");
+    const footer = document.createElement("div");
+    footer.id = "appVersion";
+    document.body.appendChild(footer);
+
+    vi.spyOn(logsTable, "getBoundingClientRect").mockReturnValue({ top: 200 });
+    vi.spyOn(footer, "getBoundingClientRect").mockReturnValue({
+      top: window.innerHeight - 40,
+      height: 40,
+    });
+    Object.defineProperty(logsTable, "scrollHeight", { configurable: true, value: 100 });
+
+    window.dispatchEvent(new Event("resize"));
+
+    expect(logsTable.style.height).toBe("");
+    footer.remove();
+  });
+
   it("displays formatted time for each log entry", async () => {
     axiosMock.onGet("/api/v1/tasks/test-task-123/logs").reply(200, {
       logs: [

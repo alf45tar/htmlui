@@ -7,8 +7,7 @@ export function NotificationFormatSelector(component, name) {
   return (
     <Form.Group as={Col}>
       <Form.Label className="required">Notification Format</Form.Label>
-      <Form.Control
-        as="select"
+      <Form.Select
         size="sm"
         name={name}
         onChange={(e) => component.handleChange(e)}
@@ -16,7 +15,7 @@ export function NotificationFormatSelector(component, name) {
       >
         <option value="txt">Plain Text Format</option>
         <option value="html">HTML Format</option>
-      </Form.Control>
+      </Form.Select>
     </Form.Group>
   );
 }

@@ -347,6 +347,7 @@ describe("sizeDisplayName", () => {
     expect(sizeDisplayName(1500)).toBe("1.5 KB");
     expect(sizeDisplayName(1000000)).toBe("1 MB");
     expect(sizeDisplayName(1500000000)).toBe("1.5 GB");
+    expect(sizeDisplayName(1000000000000000000)).toBe("1,000 TB");
   });
 
   it("formats size in base 2 when specified", () => {

@@ -1,7 +1,7 @@
 import React from "react";
 import { Link } from "react-router";
 import KopiaTable from "./KopiaTable";
-import { objectLink, rfc3339TimestampForDisplay } from "../utils/formatutils";
+import { formatCount, objectLink, rfc3339TimestampForDisplay } from "../utils/formatutils";
 import { sizeWithFailures } from "../utils/uiutil";
 import { UIPreferencesContext } from "../contexts/UIPreferencesContext";
 import PropTypes from "prop-types";
@@ -61,6 +61,7 @@ export function DirectoryItems({ historyState, items }) {
       accessorFn: (x) => sizeInfo(x),
       header: "Size",
       width: 100,
+      align: "right",
       cell: (x) => sizeWithFailures(x.cell.getValue(), x.row.original.summ, bytesStringBase2),
     },
     {
@@ -68,16 +69,24 @@ export function DirectoryItems({ historyState, items }) {
       accessorFn: (x) => (x.summ ? x.summ.files : undefined),
       header: "Files",
       width: 100,
+      align: "right",
+      cell: (x) => formatCount(x.cell.getValue()),
     },
     {
       id: "dirs",
       accessorFn: (x) => (x.summ ? x.summ.dirs : undefined),
       header: "Directories",
       width: 100,
+      align: "right",
+      cell: (x) => formatCount(x.cell.getValue()),
     },
   ];
 
-  return <KopiaTable data={items} columns={columns} />;
+  return (
+    <div className="directory-items">
+      <KopiaTable data={items} columns={columns} fitToAvailableHeight />
+    </div>
+  );
 }
 
 DirectoryItems.propTypes = {

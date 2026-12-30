@@ -14,8 +14,7 @@ export function ActionRowMode(component, action) {
         help="Essential (must succeed; default behavior), optional (failures are tolerated), or async (Kopia will start the action but not wait for it to finish)"
       />
       <WideValueColumn>
-        <Form.Control
-          as="select"
+        <Form.Select
           size="sm"
           name={"policy." + action}
           onChange={component.handleChange}
@@ -24,7 +23,7 @@ export function ActionRowMode(component, action) {
           <option value="essential">must succeed</option>
           <option value="optional">ignore failures</option>
           <option value="async">run asynchronously, ignore failures</option>
-        </Form.Control>
+        </Form.Select>
       </WideValueColumn>
       {EffectiveValue(component, action)}
     </Row>

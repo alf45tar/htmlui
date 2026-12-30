@@ -509,8 +509,7 @@ export class PolicyEditor extends Component {
                     help="Specify compression algorithm to use when snapshotting files in this directory and subdirectories"
                   />
                   <WideValueColumn>
-                    <Form.Control
-                      as="select"
+                    <Form.Select
                       size="sm"
                       name="policy.compression.compressorName"
                       onChange={this.handleChange}
@@ -518,7 +517,7 @@ export class PolicyEditor extends Component {
                     >
                       <option value="">(none)</option>
                       {this.state.algorithms && this.state.algorithms.compression.map((x) => toAlgorithmOption(x, ""))}
-                    </Form.Control>
+                    </Form.Select>
                   </WideValueColumn>
                   {EffectiveValue(this, "compression.compressorName")}
                 </Row>
@@ -585,8 +584,7 @@ export class PolicyEditor extends Component {
                     help="How frequently to create snapshots in KopiaUI or Kopia server (has no effect outside of the server mode)"
                   />
                   <WideValueColumn>
-                    <Form.Control
-                      as="select"
+                    <Form.Select
                       size="sm"
                       name="policy.scheduling.intervalSeconds"
                       onChange={(e) => this.handleChange(e, valueToNumber)}
@@ -601,7 +599,7 @@ export class PolicyEditor extends Component {
                       <option value="10800">every 3 hours</option>
                       <option value="21600">every 6 hours</option>
                       <option value="43200">every 12 hours</option>
-                    </Form.Control>
+                    </Form.Select>
                   </WideValueColumn>
                   {EffectiveValue(this, "scheduling.intervalSeconds")}
                 </Row>
@@ -830,7 +828,6 @@ export class PolicyEditor extends Component {
           )}
           {!this.state.isNew && !this.props.embedded && (
             <>
-              &nbsp;
               <Button
                 size="sm"
                 variant="danger"

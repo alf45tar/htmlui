@@ -1,4 +1,4 @@
-import React, { use, useState } from "react";
+import React, { use, useCallback, useLayoutEffect, useRef, useState } from "react";
 import Dropdown from "react-bootstrap/Dropdown";
 import Pagination from "react-bootstrap/Pagination";
 import Table from "react-bootstrap/Table";
@@ -55,13 +55,90 @@ function paginationItems(count, active, gotoPage) {
   return items;
 }
 
-export default function KopiaTable({ columns, data }) {
+export default function KopiaTable({ columns, data, fitToAvailableHeight = false }) {
   const { pageSize, setPageSize } = use(UIPreferencesContext);
+  const tableContainerRef = useRef(null);
   const [sorting, setSorting] = useState([]);
   const [pagination, setPagination] = useState({
     pageIndex: 0, //default page index
     pageSize: pageSize, //default page size
   });
+
+  const updateAutoPageSize = useCallback(() => {
+    const container = tableContainerRef.current;
+    const tableElement = container?.querySelector("table");
+    const headerRow = tableElement?.querySelector("thead tr");
+    const firstDataRow = tableElement?.querySelector("tbody tr");
+    if (!container || !tableElement || !headerRow || !firstDataRow) {
+      return;
+    }
+
+    const rowHeight = firstDataRow.getBoundingClientRect().height;
+    const headerHeight = headerRow.getBoundingClientRect().height;
+    const tableTop = tableElement.getBoundingClientRect().top;
+    if (rowHeight <= 0 || headerHeight <= 0) {
+      return;
+    }
+
+    const viewport = window.visualViewport;
+    const viewportBottomEdge = viewport ? viewport.offsetTop + viewport.height : window.innerHeight;
+    const footer = document.getElementById("appVersion");
+    const footerBounds = footer?.getBoundingClientRect();
+    const viewportBottom = footerBounds?.height
+      ? Math.min(viewportBottomEdge - footerBounds.height, footerBounds.top)
+      : viewportBottomEdge;
+    const appMain = container.closest(".app-main");
+    const trailingControls = appMain?.querySelector('[data-testid="show-cli-button"]')?.parentElement;
+    const trailingControlsHeight = trailingControls?.getBoundingClientRect().height ?? 0;
+    const configuredBottomPadding = appMain ? Number.parseFloat(window.getComputedStyle(appMain).paddingBottom) : 16;
+    const bottomPadding = Number.isFinite(configuredBottomPadding) ? configuredBottomPadding : 16;
+    const availableRowHeight = Math.max(
+      0,
+      viewportBottom - tableTop - bottomPadding - headerHeight - trailingControlsHeight,
+    );
+    const rowsWithoutPagination = Math.max(1, Math.floor(availableRowHeight / rowHeight));
+    const rowsPerPage =
+      data.length > rowsWithoutPagination
+        ? Math.max(1, Math.floor(Math.max(0, availableRowHeight - 48) / rowHeight))
+        : rowsWithoutPagination;
+
+    setPagination((current) => {
+      const pageCount = Math.max(1, Math.ceil(data.length / rowsPerPage));
+      const pageIndex = Math.min(current.pageIndex, pageCount - 1);
+      if (current.pageSize === rowsPerPage && current.pageIndex === pageIndex) {
+        return current;
+      }
+
+      return { ...current, pageIndex, pageSize: rowsPerPage };
+    });
+  }, [data.length]);
+
+  useLayoutEffect(() => {
+    if (!fitToAvailableHeight) {
+      return undefined;
+    }
+
+    updateAutoPageSize();
+    window.addEventListener("resize", updateAutoPageSize);
+    window.visualViewport?.addEventListener("resize", updateAutoPageSize);
+
+    const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(updateAutoPageSize);
+    if (observer && tableContainerRef.current) {
+      observer.observe(tableContainerRef.current);
+      const trailingControls = tableContainerRef.current
+        .closest(".app-main")
+        ?.querySelector('[data-testid="show-cli-button"]')?.parentElement;
+      if (trailingControls) {
+        observer.observe(trailingControls);
+      }
+    }
+
+    return () => {
+      window.removeEventListener("resize", updateAutoPageSize);
+      window.visualViewport?.removeEventListener("resize", updateAutoPageSize);
+      observer?.disconnect();
+    };
+  }, [fitToAvailableHeight, updateAutoPageSize]);
 
   const table = useReactTable({
     data,
@@ -100,36 +177,38 @@ export default function KopiaTable({ columns, data }) {
         )}
       </>
       <>
-        <Dropdown style={{ marginBottom: "1em" }}>
-          <Dropdown.Toggle size="sm">Page Size: {pageSize}</Dropdown.Toggle>
-          <Dropdown.Menu>
-            {PAGE_SIZES.map((pageSize) => (
-              <Dropdown.Item
-                size="sm"
-                key={pageSize}
-                onClick={() => {
-                  table.setPageSize(pageSize);
-                  setPageSize(pageSize);
-                }}
-              >
-                Page Size {pageSize}
-              </Dropdown.Item>
-            ))}
-          </Dropdown.Menu>
-        </Dropdown>
+        {!fitToAvailableHeight && (
+          <Dropdown style={{ marginBottom: "1em" }}>
+            <Dropdown.Toggle size="sm">Page Size: {pageSize}</Dropdown.Toggle>
+            <Dropdown.Menu>
+              {PAGE_SIZES.map((pageSize) => (
+                <Dropdown.Item
+                  size="sm"
+                  key={pageSize}
+                  onClick={() => {
+                    table.setPageSize(pageSize);
+                    setPageSize(pageSize);
+                  }}
+                >
+                  Page Size {pageSize}
+                </Dropdown.Item>
+              ))}
+            </Dropdown.Menu>
+          </Dropdown>
+        )}
       </>
     </>
   );
 
   return (
     <>
-      <div className="p-2">
+      <div className="p-2" ref={tableContainerRef}>
         <Table size="sm" striped bordered hover>
           <thead className="table-dark">
             {table.getHeaderGroups().map((headerGroup) => (
               <tr key={headerGroup.id}>
                 {headerGroup.headers.map((header) => (
-                  <th key={header.id}>
+                  <th key={header.id} style={{ textAlign: header.column.columnDef.align }}>
                     <div
                       className={header.column.getCanSort() ? "cursor-pointer select-none" : ""}
                       onClick={header.column.getToggleSortingHandler()}
@@ -158,7 +237,9 @@ export default function KopiaTable({ columns, data }) {
             {table.getRowModel().rows.map((row) => (
               <tr key={row.id}>
                 {row.getVisibleCells().map((cell) => (
-                  <td key={cell.id}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</td>
+                  <td key={cell.id} style={{ textAlign: cell.column.columnDef.align }}>
+                    {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                  </td>
                 ))}
               </tr>
             ))}
@@ -173,4 +254,5 @@ export default function KopiaTable({ columns, data }) {
 KopiaTable.propTypes = {
   columns: PropTypes.array.isRequired,
   data: PropTypes.array.isRequired,
+  fitToAvailableHeight: PropTypes.bool,
 };

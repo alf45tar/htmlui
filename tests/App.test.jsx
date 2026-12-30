@@ -133,14 +133,20 @@ afterEach(() => {
 });
 
 describe("App Component - Navigation", () => {
-  test("renders navigation bar with all tabs", async () => {
+  test("renders navigation bar without a duplicate repository link", async () => {
     await renderAndWait(<App />);
 
     expect(screen.getByTestId("tab-snapshots")).toBeInTheDocument();
     expect(screen.getByTestId("tab-policies")).toBeInTheDocument();
     expect(screen.getByTestId("tab-tasks")).toBeInTheDocument();
-    expect(screen.getByTestId("tab-repo")).toBeInTheDocument();
-    expect(screen.getByTestId("tab-preferences")).toBeInTheDocument();
+    expect(screen.queryByTestId("tab-repo")).not.toBeInTheDocument();
+    const preferencesLink = screen.getByRole("link", { name: "Preferences" });
+    expect(preferencesLink).toHaveAttribute("href", "/preferences");
+    expect(preferencesLink.querySelector("svg")).toBeInTheDocument();
+    expect(preferencesLink.closest(".navbar-collapse")).toBeNull();
+    const repositoryLink = screen.getByLabelText("Open repository settings");
+    expect(repositoryLink).toHaveAttribute("href", "/repo");
+    expect(preferencesLink.closest(".app-header-actions")).toContainElement(repositoryLink);
   });
 
   test("navigates to snapshots page when clicking snapshots tab", async () => {
@@ -168,12 +174,12 @@ describe("App Component - Navigation", () => {
     expect(tasksTab).toHaveAttribute("href", "/tasks");
   });
 
-  test("navigates to repository page when clicking repository tab", async () => {
+  test("navigates to repository page from the repository status link", async () => {
     await renderAndWait(<App />);
 
-    const repoTab = screen.getByTestId("tab-repo");
-    expect(repoTab).toBeInTheDocument();
-    expect(repoTab).toHaveAttribute("href", "/repo");
+    const repositoryLink = screen.getByLabelText("Open repository settings");
+    expect(repositoryLink).toBeInTheDocument();
+    expect(repositoryLink).toHaveAttribute("href", "/repo");
   });
 
   test("navigates to preferences page when clicking preferences tab", async () => {
@@ -218,7 +224,7 @@ describe("App Component - Repository State", () => {
     expect(screen.getByTestId("tab-tasks").className).toContain("disabled");
   });
 
-  test("repository and preferences tabs remain enabled when disconnected", async () => {
+  test("repository settings and preferences links remain enabled when disconnected", async () => {
     // Mock disconnected repository
     axiosMock.reset();
     axiosMock = setupAPIMock();
@@ -239,7 +245,7 @@ describe("App Component - Repository State", () => {
 
     await renderAndWait(<App />);
 
-    expect(screen.getByTestId("tab-repo").className).not.toContain("disabled");
+    expect(screen.getByLabelText("Open repository settings")).toBeEnabled();
     expect(screen.getByTestId("tab-preferences").className).not.toContain("disabled");
   });
 

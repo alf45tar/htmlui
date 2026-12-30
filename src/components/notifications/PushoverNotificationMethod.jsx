@@ -28,7 +28,7 @@ export class PushoverNotificationMethod extends Component {
   render() {
     return (
       <>
-        <Row>
+        <Row className="notification-pushover-fields">
           {RequiredField(this, "Pushover App Token", "appToken", {
             autoFocus: true,
           })}

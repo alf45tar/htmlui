@@ -193,7 +193,7 @@ export class NotificationEditor extends Component {
         <Row>
           <h4>{this.state.isNewProfile ? "New Notification Profile" : "Edit Notification Profile"}</h4>
         </Row>
-        <Row>
+        <Row className="notification-profile-fields">
           {RequiredField(
             this,
             "Profile Name",
@@ -206,8 +206,7 @@ export class NotificationEditor extends Component {
           )}
           <Form.Group as={Col}>
             <Form.Label className="required">Minimum Severity</Form.Label>
-            <Form.Control
-              as="select"
+            <Form.Select
               size="sm"
               name="editedProfile.minSeverity"
               onChange={(e) => this.handleChange(e, valueToNumber)}
@@ -218,31 +217,31 @@ export class NotificationEditor extends Component {
                   {o.label}
                 </option>
               ))}
-            </Form.Control>
+            </Form.Select>
             <Form.Text className="text-muted">Minimum severity required to use this notification profile</Form.Text>
           </Form.Group>
         </Row>
-        <Row>
-          <SelectedEditor ref={this.optionsEditor} initial={this.state.editedProfile.method.config} />
-        </Row>
+        <SelectedEditor ref={this.optionsEditor} initial={this.state.editedProfile.method.config} />
         <Row>
           <Col>
             <hr />
-            {this.state.isNewProfile ? (
-              <Button size="sm" onClick={() => this.saveNewProfile()}>
-                Create Profile
+            <div className="notification-actions">
+              {this.state.isNewProfile ? (
+                <Button size="sm" onClick={() => this.saveNewProfile()}>
+                  Create Profile
+                </Button>
+              ) : (
+                <Button size="sm" onClick={() => this.updateProfile()}>
+                  Update Profile
+                </Button>
+              )}
+              <Button size="sm" variant="secondary" onClick={() => this.sendTestNotification(null)}>
+                Send Test Notification
               </Button>
-            ) : (
-              <Button size="sm" onClick={() => this.updateProfile()}>
-                Update Profile
+              <Button size="sm" variant="danger" onClick={() => this.setEditedProfile(null, false)}>
+                Cancel
               </Button>
-            )}
-            <Button size="sm" variant="secondary" onClick={() => this.sendTestNotification(null)}>
-              Send Test Notification
-            </Button>
-            <Button size="sm" variant="danger" onClick={() => this.setEditedProfile(null, false)}>
-              Cancel
-            </Button>
+            </div>
           </Col>
         </Row>
       </>
@@ -270,18 +269,20 @@ export class NotificationEditor extends Component {
                     <td>{notificationMethods[p.method.type].displayName}</td>
                     <td>{severityName(p.minSeverity)}</td>
                     <td>
-                      <Button size="sm" variant="success" onClick={() => this.setEditedProfile(p, false)}>
-                        Edit
-                      </Button>
-                      <Button size="sm" onClick={() => this.duplicateProfile(p)}>
-                        Duplicate
-                      </Button>
-                      <Button size="sm" variant="secondary" onClick={() => this.sendTestNotification(p)}>
-                        Send Test Notification
-                      </Button>
-                      <Button size="sm" onClick={() => this.deleteProfile(p.profile)} variant="danger">
-                        Delete
-                      </Button>
+                      <div className="notification-actions">
+                        <Button size="sm" variant="success" onClick={() => this.setEditedProfile(p, false)}>
+                          Edit
+                        </Button>
+                        <Button size="sm" onClick={() => this.duplicateProfile(p)}>
+                          Duplicate
+                        </Button>
+                        <Button size="sm" variant="secondary" onClick={() => this.sendTestNotification(p)}>
+                          Send Test Notification
+                        </Button>
+                        <Button size="sm" onClick={() => this.deleteProfile(p.profile)} variant="danger">
+                          Delete
+                        </Button>
+                      </div>
                     </td>
                   </tr>
                 ))}
@@ -290,15 +291,13 @@ export class NotificationEditor extends Component {
           </Row>
         ) : (
           <Row>
-            <p>
+            <p className="mb-2">
               <Badge bg="warning" text="dark">
                 Important
               </Badge>
               &nbsp;You don&apos;t have any notification profiles defined.
-              <br />
-              <br />
-              Click the button below to add a new profile to receive notifications from Kopia.
             </p>
+            <p className="mb-0">Click the button below to add a new profile to receive notifications from Kopia.</p>
           </Row>
         )}
         <Row>

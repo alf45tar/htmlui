@@ -16,7 +16,7 @@ const PREFERENCES_URL = "/api/v1/ui-preferences";
 
 export type Theme = "light" | "dark" | "pastel" | "ocean";
 export type PageSize = 10 | 20 | 30 | 40 | 50 | 100;
-export type FontSize = "fs-6" | "fs-5" | "fs-4";
+export type FontSize = "fs-7" | "fs-6" | "fs-5" | "fs-4";
 
 export interface UIPreferences {
   get pageSize(): PageSize;

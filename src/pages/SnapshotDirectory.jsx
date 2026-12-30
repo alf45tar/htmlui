@@ -173,11 +173,9 @@ class SnapshotDirectoryInternal extends Component {
                 </Button>
               </>
             )}
-            &nbsp;
             <Button size="sm" variant="primary" href={"/snapshots/dir/" + this.props.params.oid + "/restore"}>
               Restore Files & Directories
             </Button>
-            &nbsp;
           </Col>
           <Col xs={12} md={6}>
             You can mount/restore all the files & directories that you see below or restore files individually.

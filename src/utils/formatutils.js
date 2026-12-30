@@ -4,7 +4,11 @@ const base10UnitPrefixes = ["", "K", "M", "G", "T"];
 const base2UnitPrefixes = ["", "Ki", "Mi", "Gi", "Ti"];
 
 function formatNumber(f) {
-  return Math.round(f * 10) / 10.0 + "";
+  return (Math.round(f * 10) / 10.0).toLocaleString(locale);
+}
+
+export function formatCount(count) {
+  return count?.toLocaleString(locale) ?? "";
 }
 
 function toDecimalUnitString(f, thousand, prefixes, suffix) {

@@ -228,12 +228,12 @@ describe("UIPreferencesContext", () => {
       });
 
       act(() => {
-        capturedPreferences.setFontSize("fs-4");
+        capturedPreferences.setFontSize("fs-7");
       });
 
       await waitFor(() => {
-        expect(capturedPreferences.fontSize).toBe("fs-4");
-        expect(document.documentElement.classList.contains("fs-4")).toBe(true);
+        expect(capturedPreferences.fontSize).toBe("fs-7");
+        expect(document.documentElement.classList.contains("fs-7")).toBe(true);
         expect(document.documentElement.classList.contains("fs-6")).toBe(false);
       });
     });

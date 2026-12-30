@@ -375,7 +375,6 @@ export class SetupRepository extends Component {
         >
           Back
         </Button>
-        &nbsp;
         <Button variant="primary" type="submit" data-testid="submit-button">
           Next
         </Button>
@@ -432,46 +431,42 @@ export class SetupRepository extends Component {
             <Row>
               <Form.Group as={Col}>
                 <Form.Label className="required">Encryption</Form.Label>
-                <Form.Control
-                  as="select"
+                <Form.Select
                   name="encryption"
                   onChange={this.handleChange}
                   data-testid="control-encryption"
                   value={this.state.encryption}
                 >
                   {this.state.algorithms.encryption.map((x) => toAlgorithmOption(x, this.state.defaultEncryption))}
-                </Form.Control>
+                </Form.Select>
               </Form.Group>
               <Form.Group as={Col}>
                 <Form.Label className="required">Hash Algorithm</Form.Label>
-                <Form.Control
-                  as="select"
+                <Form.Select
                   name="hash"
                   onChange={this.handleChange}
                   data-testid="control-hash"
                   value={this.state.hash}
                 >
                   {this.state.algorithms.hash.map((x) => toAlgorithmOption(x, this.state.defaultHash))}
-                </Form.Control>
+                </Form.Select>
               </Form.Group>
               <Form.Group as={Col}>
                 <Form.Label className="required">Splitter</Form.Label>
-                <Form.Control
-                  as="select"
+                <Form.Select
                   name="splitter"
                   onChange={this.handleChange}
                   data-testid="control-splitter"
                   value={this.state.splitter}
                 >
                   {this.state.algorithms.splitter.map((x) => toAlgorithmOption(x, this.state.defaultSplitter))}
-                </Form.Control>
+                </Form.Select>
               </Form.Group>
             </Row>
             <Row>
               <Form.Group as={Col}>
                 <Form.Label className="required">Repository Format</Form.Label>
-                <Form.Control
-                  as="select"
+                <Form.Select
                   name="formatVersion"
                   onChange={this.handleChange}
                   data-testid="control-formatVersion"
@@ -479,12 +474,11 @@ export class SetupRepository extends Component {
                 >
                   <option value="2">Latest format</option>
                   <option value="1">Legacy format compatible with v0.8</option>
-                </Form.Control>
+                </Form.Select>
               </Form.Group>
               <Form.Group as={Col}>
                 <Form.Label className="required">Error Correction Overhead</Form.Label>
-                <Form.Control
-                  as="select"
+                <Form.Select
                   name="eccOverheadPercent"
                   onChange={this.handleChange}
                   data-testid="control-eccOverheadPercent"
@@ -495,12 +489,11 @@ export class SetupRepository extends Component {
                   <option value="2">2%</option>
                   <option value="5">5%</option>
                   <option value="10">10%</option>
-                </Form.Control>
+                </Form.Select>
               </Form.Group>
               <Form.Group as={Col} controlId="errorCorrectionAlgorithm">
                 <Form.Label className="required">Error Correction Algorithm</Form.Label>
-                <Form.Control
-                  as="select"
+                <Form.Select
                   name="ecc"
                   onChange={this.handleChange}
                   data-testid="control-ecc"
@@ -514,7 +507,7 @@ export class SetupRepository extends Component {
                         </option>,
                       ]
                     : this.state.algorithms.ecc.map((x) => toAlgorithmOption(x, this.state.defaultEcc))}
-                </Form.Control>
+                </Form.Select>
               </Form.Group>
             </Row>
             <Row>
@@ -544,7 +537,6 @@ export class SetupRepository extends Component {
         >
           Back
         </Button>
-        &nbsp;
         <Button variant="primary" type="submit" data-testid="submit-button">
           Create Repository
         </Button>
@@ -653,7 +645,6 @@ export class SetupRepository extends Component {
         >
           Back
         </Button>
-        &nbsp;
         <Button variant="primary" type="submit" data-testid="submit-button">
           Connect To Repository
         </Button>

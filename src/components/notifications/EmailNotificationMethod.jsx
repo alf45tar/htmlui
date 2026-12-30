@@ -30,14 +30,14 @@ export class EmailNotificationMethod extends Component {
   render() {
     return (
       <>
-        <Row>
+        <Row className="notification-email-server-fields">
           {RequiredField(this, "SMTP Server", "smtpServer", {
             autoFocus: true,
             placeholder: "SMTP server DNS name, e.g. smtp.gmail.com",
           })}
           {RequiredNumberField(this, "SMTP Port", "smtpPort", {})}
         </Row>
-        <Row>
+        <Row className="notification-email-credentials-fields">
           {OptionalField(this, "SMTP Username", "smtpUsername", {
             placeholder: "SMTP server username, typically the email address",
           })}
@@ -49,7 +49,7 @@ export class EmailNotificationMethod extends Component {
             placeholder: "SMTP server identity (often empty)",
           })}
         </Row>
-        <Row>
+        <Row className="notification-email-address-fields">
           {RequiredField(this, "Mail From", "from", {
             placeholder: "sender email address",
           })}

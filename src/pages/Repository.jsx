@@ -186,9 +186,11 @@ export class Repository extends Component {
                     onChange={this.handleChange}
                     size="sm"
                   />
-                  &nbsp;
                   <Button data-testid="update-description" size="sm" onClick={this.updateDescription} type="button">
                     Update Description
+                  </Button>
+                  <Button data-testid="disconnect" size="sm" variant="danger" onClick={this.disconnect} type="button">
+                    Disconnect
                   </Button>
                 </InputGroup>
                 <Form.Control.Feedback type="invalid">Description Is Required</Form.Control.Feedback>
@@ -203,7 +205,7 @@ export class Repository extends Component {
             )}
           </Form>
           <hr />
-          <Form>
+          <Form className="repository-details">
             {this.state.status.apiServerURL ? (
               <>
                 <Row>
@@ -271,16 +273,6 @@ export class Repository extends Component {
                 <Form.Label className="required">Connected as:</Form.Label>
                 <Form.Control readOnly defaultValue={this.state.status.username + "@" + this.state.status.hostname} />
               </Form.Group>
-            </Row>
-            <Row>
-              <Col>&nbsp;</Col>
-            </Row>
-            <Row>
-              <Col>
-                <Button data-testid="disconnect" size="sm" variant="danger" onClick={this.disconnect}>
-                  Disconnect
-                </Button>
-              </Col>
             </Row>
           </Form>
           <Row>

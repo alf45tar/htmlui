@@ -59,3 +59,9 @@ describe("Test byte representation", () => {
     expect(theme).toHaveLength(2);
   });
 });
+
+describe("Test appearance sizes", () => {
+  test("Should offer a tiny appearance", () => {
+    expect(screen.getByRole("option", { name: "tiny" }).value).toBe("fs-7");
+  });
+});

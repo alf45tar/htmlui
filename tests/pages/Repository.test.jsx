@@ -206,6 +206,9 @@ describe("Repository component - connected state", () => {
     });
 
     const disconnectButton = screen.getByTestId("disconnect");
+    const updateButton = screen.getByTestId("update-description");
+    expect(Array.from(updateButton.parentElement.querySelectorAll("button"))).toEqual([updateButton, disconnectButton]);
+
     await userEvent.click(disconnectButton);
 
     await waitFor(() => {

@@ -114,6 +114,7 @@ describe("Tasks component", () => {
       expect(screen.getByText("Backing up /home/user")).toBeInTheDocument();
       expect(screen.getByText("Repository maintenance")).toBeInTheDocument();
     });
+    expect(screen.queryByText(/^Page Size:/)).not.toBeInTheDocument();
   });
 
   test("filters tasks by status", async () => {

@@ -45,6 +45,8 @@ describe("CLIEquivalent", () => {
     await waitFor(() => {
       const copyButton = screen.getByTitle("Copy to clipboard");
       expect(copyButton).toBeInTheDocument();
+      const commandField = screen.getByDisplayValue("kopia test command");
+      expect(commandField.nextElementSibling).toBe(copyButton);
     });
   });
 

@@ -4,8 +4,7 @@ import { valueToNumber, stateProperty } from ".";
 
 export function LogDetailSelector(component, name) {
   return (
-    <Form.Control
-      as="select"
+    <Form.Select
       size="sm"
       name={name}
       onChange={(e) => component.handleChange(e, valueToNumber)}
@@ -23,6 +22,6 @@ export function LogDetailSelector(component, name) {
       <option value="8">8</option>
       <option value="9">9</option>
       <option value="10">10 - maximum details</option>
-    </Form.Control>
+    </Form.Select>
   );
 }

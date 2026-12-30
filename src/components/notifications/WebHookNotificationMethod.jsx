@@ -30,12 +30,11 @@ export class WebHookNotificationMethod extends Component {
   render() {
     return (
       <>
-        <Row>
+        <Row className="notification-webhook-fields">
           {RequiredField(this, "URL Endpoint", "endpoint", { autoFocus: true })}
           <Form.Group as={Col}>
             <Form.Label className="required">HTTP Method</Form.Label>
-            <Form.Control
-              as="select"
+            <Form.Select
               size="sm"
               name="method"
               onChange={(e) => this.handleChange(e)}
@@ -43,7 +42,7 @@ export class WebHookNotificationMethod extends Component {
             >
               <option value="POST">POST</option>
               <option value="PUT">PUT</option>
-            </Form.Control>
+            </Form.Select>
           </Form.Group>
           {NotificationFormatSelector(this, "format")}
         </Row>

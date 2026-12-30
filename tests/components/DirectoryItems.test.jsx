@@ -116,6 +116,27 @@ describe("DirectoryItems", () => {
     expect(screen.getByText("3")).toBeInTheDocument(); // Directories count
   });
 
+  it("formats file and directory counts with thousands separators", () => {
+    const directoryItem = {
+      name: "large-directory",
+      type: "d",
+      obj: "kdir-large",
+      mtime: "2023-12-14T15:45:30Z",
+      summ: {
+        files: 12345,
+        dirs: 6789,
+      },
+    };
+
+    renderDirectoryItems({ items: [directoryItem], historyState: mockHistoryState });
+
+    expect(screen.getByText("12,345")).toBeInTheDocument();
+    expect(screen.getByText("6,789")).toBeInTheDocument();
+    expect(screen.getByRole("columnheader", { name: "Size" })).toHaveStyle({ textAlign: "right" });
+    expect(screen.getByRole("columnheader", { name: "Files" })).toHaveStyle({ textAlign: "right" });
+    expect(screen.getByRole("columnheader", { name: "Directories" })).toHaveStyle({ textAlign: "right" });
+  });
+
   it("handles file items without size gracefully", () => {
     const fileItem = {
       name: "empty-file.txt",

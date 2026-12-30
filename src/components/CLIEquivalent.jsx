@@ -47,11 +47,6 @@ export function CLIEquivalent(props) {
           <FontAwesomeIcon size="sm" icon={faTerminal} />
         </Button>
         {visible && (
-          <Button size="sm" variant="success" title="Copy to clipboard" onClick={copyToClibopard}>
-            <FontAwesomeIcon size="sm" icon={faCopy} />
-          </Button>
-        )}
-        {visible && (
           <FormControl
             size="sm"
             ref={ref}
@@ -59,6 +54,11 @@ export function CLIEquivalent(props) {
             readOnly={true}
             value={`${cliInfo.executable} ${props.command}`}
           />
+        )}
+        {visible && (
+          <Button size="sm" variant="success" title="Copy to clipboard" onClick={copyToClibopard}>
+            <FontAwesomeIcon size="sm" icon={faCopy} />
+          </Button>
         )}
       </InputGroup>
     </>

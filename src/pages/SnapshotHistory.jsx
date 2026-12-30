@@ -9,7 +9,7 @@ import Spinner from "react-bootstrap/Spinner";
 import { Link, useNavigate, useLocation } from "react-router";
 import KopiaTable from "../components/KopiaTable";
 import { CLIEquivalent } from "../components/CLIEquivalent";
-import { compare, objectLink, parseQuery, rfc3339TimestampForDisplay } from "../utils/formatutils";
+import { compare, formatCount, objectLink, parseQuery, rfc3339TimestampForDisplay } from "../utils/formatutils";
 import { errorAlert, redirect, sizeWithFailures } from "../utils/uiutil";
 import { sourceQueryStringParams } from "../utils/policyutil";
 import { GoBackButton } from "../components/GoBackButton";
@@ -360,7 +360,7 @@ class SnapshotHistoryInternal extends Component {
     const columns = [
       {
         id: "selected",
-        header: "Selected",
+        header: "",
         width: 20,
         align: "center",
         cell: (x) => (
@@ -368,6 +368,7 @@ class SnapshotHistoryInternal extends Component {
             <input
               type="checkbox"
               className="form-check-input"
+              aria-label={`Select snapshot from ${rfc3339TimestampForDisplay(x.row.original.startTime)}`}
               checked={this.isSelected(x.row.original)}
               onChange={() => this.toggleSelected(x.row.original)}
             />
@@ -435,17 +436,22 @@ class SnapshotHistoryInternal extends Component {
         header: "Size",
         accessorFn: (x) => x.summary?.size ?? 0,
         width: 100,
+        align: "right",
         cell: (x) => sizeWithFailures(x.cell.getValue(), x.row.original.summary, bytesStringBase2),
       },
       {
         header: "Files",
         accessorFn: (x) => x.summary?.files ?? 0,
         width: 100,
+        align: "right",
+        cell: (x) => formatCount(x.cell.getValue()),
       },
       {
         header: "Dirs",
         accessorFn: (x) => x.summary?.dirs ?? 0,
         width: 100,
+        align: "right",
+        cell: (x) => formatCount(x.cell.getValue()),
       },
     ];
 
@@ -456,7 +462,6 @@ class SnapshotHistoryInternal extends Component {
         <Row>
           <Col>
             <GoBackButton />
-            &nbsp;
             {snapshots.length > 0 &&
               (selectedElements.length < snapshots.length ? (
                 <Button size="sm" variant="primary" onClick={this.selectAll}>
@@ -467,10 +472,8 @@ class SnapshotHistoryInternal extends Component {
                   Deselect All
                 </Button>
               ))}
-            &nbsp;
             {selectedElements.length > 0 && (
               <>
-                &nbsp;
                 <Button size="sm" variant="danger" onClick={this.showDeleteConfirm}>
                   Delete Selected ({selectedElements.length})
                 </Button>
@@ -478,7 +481,6 @@ class SnapshotHistoryInternal extends Component {
             )}
             {snapshots.length === 0 && (
               <>
-                &nbsp;
                 <Button size="sm" variant="danger" onClick={this.deleteSnapshotSource}>
                   Delete Snapshot Source
                 </Button>
@@ -534,7 +536,7 @@ class SnapshotHistoryInternal extends Component {
         )}
         <Row>
           <Col xs={12}>
-            <KopiaTable data={snapshots} columns={columns} />
+            <KopiaTable data={snapshots} columns={columns} fitToAvailableHeight />
           </Col>
         </Row>
 

@@ -2,9 +2,21 @@ html.loading {
   display: none;
 }
 
+html.fs-7 {
+  font-size: 0.75rem !important;
+}
+
 body {
   line-height: 1;
   background-color: var(--background-color);
+}
+
+#kopia {
+  --ui-space-1: 4px;
+  --ui-space-2: 8px;
+  --ui-space-3: 12px;
+  --ui-space-4: 16px;
+  --ui-space-6: 24px;
 }
 
 .container-fluid {
@@ -202,8 +214,8 @@ body {
 }
 
 .form-label {
-  padding-bottom: 0px;
-  padding-top: 15px;
+  margin-bottom: var(--ui-space-2);
+  padding: 0;
 }
 
 .active {
@@ -211,13 +223,11 @@ body {
 }
 
 .label-description {
-  padding-top: 4px;
-  padding-bottom: 8px;
+  padding-block: var(--ui-space-1) var(--ui-space-2);
 }
 
 .label-help {
-  padding-top: 1rem;
-  padding-bottom: 8px;
+  padding-block: var(--ui-space-4) var(--ui-space-2);
   font-size: 90%;
 }
 
@@ -328,8 +338,16 @@ div.tab-body {
   font-family: monospace;
   font-size: 70%;
   overflow: auto;
-  max-height: 400px;
-  border: 1px solid #aaa;
+  height: auto;
+}
+
+#kopia .logs-table .table {
+  margin-bottom: 0;
+}
+
+#kopia .logs-table .table > tbody > tr > td {
+  padding: 0 var(--ui-space-2);
+  line-height: 1.2;
 }
 
 .loglevel-0 {
@@ -476,4 +494,573 @@ div.tab-body {
 
 .cursor-pointer {
   cursor: pointer;
+}
+
+body {
+  min-width: 320px;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  line-height: 1.5;
+  background: #f4f6fa;
+  color: #202b3c;
+  font-family:
+    Inter,
+    ui-sans-serif,
+    system-ui,
+    -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    sans-serif;
+}
+
+@supports (min-height: 100dvh) {
+  body {
+    min-height: 100dvh;
+  }
+}
+
+#root {
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
+}
+
+html.dark body {
+  background: #111722;
+  color: #e2e8f0;
+}
+
+#kopia .app-navbar {
+  min-height: 76px;
+  padding: 0;
+  margin: 0;
+  background: #ffffff;
+  border-bottom: 1px solid #e7ebf1;
+  box-shadow: 0 2px 12px rgb(23 35 56 / 4%);
+}
+
+html.dark #kopia .app-navbar {
+  background: #171f2c;
+  border-color: #293547;
+  box-shadow: none;
+}
+
+#kopia .app-navbar-inner {
+  min-height: 76px;
+  gap: var(--ui-space-6);
+  padding-inline: clamp(18px, 3vw, 48px);
+}
+
+#kopia .app-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ui-space-3);
+  margin: 0;
+  color: #17243a;
+}
+
+html.dark #kopia .app-brand {
+  color: #f1f5f9;
+}
+
+#kopia .App-logo {
+  width: 36px;
+  height: 36px;
+}
+
+.app-brand-copy {
+  display: grid;
+  line-height: 1.15;
+}
+
+.app-brand-copy strong {
+  font-size: 1.05rem;
+  letter-spacing: -0.025em;
+}
+
+.app-brand-copy small {
+  margin-top: 4px;
+  color: #8390a3;
+  font-size: 0.68rem;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+#kopia .app-nav {
+  align-items: center;
+  gap: var(--ui-space-2);
+}
+
+#kopia .app-header-actions {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: var(--ui-space-2);
+  margin-left: auto;
+}
+
+#kopia .app-nav .nav-link {
+  position: relative;
+  padding: var(--ui-space-2) var(--ui-space-3);
+  border-radius: 9px;
+  color: #66748a;
+  font-size: 0.9rem;
+  font-weight: 550;
+  text-align: left;
+  transition:
+    color 150ms ease,
+    background-color 150ms ease;
+}
+
+#kopia .app-nav .nav-link-icon {
+  display: flex;
+  flex: 0 0 36px;
+  width: 36px;
+  height: 36px;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  line-height: 1;
+  text-align: center;
+}
+
+#kopia .app-nav .nav-link-icon svg {
+  display: block;
+}
+
+#kopia .navbar-light .navbar-nav .nav-link-icon::after {
+  display: none;
+  content: none;
+}
+
+html.dark #kopia .app-nav .nav-link {
+  color: #aab6c8;
+}
+
+#kopia .app-nav .nav-link.active,
+#kopia .app-nav .nav-link:hover {
+  color: var(--color-primary);
+  background: color-mix(in srgb, var(--color-primary) 9%, transparent);
+  filter: none;
+}
+
+#kopia .app-nav .nav-link.disabled {
+  opacity: 0.45;
+}
+
+#kopia a.repository-status {
+  display: flex;
+  align-items: center;
+  gap: var(--ui-space-2);
+  max-width: 260px;
+  padding: var(--ui-space-2) var(--ui-space-3);
+  overflow: hidden;
+  border: 1px solid #e7ebf1;
+  border-radius: 999px;
+  color: #6b778b;
+  background: #f8f9fb;
+  font-size: 0.8rem;
+  font-weight: 550;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+html.dark #kopia a.repository-status {
+  border-color: #2c394c;
+  color: #b7c3d4;
+  background: #202a39;
+}
+
+#kopia a.repository-status:hover {
+  color: #46536a;
+  filter: none;
+}
+
+html.dark #kopia a.repository-status:hover {
+  color: #e2e8f0;
+}
+
+#kopia a.repository-status > span:last-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+#kopia a.repository-status .repository-status-dot {
+  width: 8px;
+  height: 8px;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  background: #a4afbd;
+}
+
+#kopia a.repository-status.is-connected .repository-status-dot {
+  background: #21a675;
+  box-shadow: 0 0 0 3px rgb(33 166 117 / 14%);
+}
+
+#kopia .app-main {
+  width: 100%;
+  max-width: 1720px;
+  min-height: 0;
+  flex: 1 0 auto;
+  margin: 0 auto;
+  padding: clamp(22px, 3vw, 44px) clamp(18px, 3vw, 48px);
+}
+
+#kopia .repository-details > .row + .row {
+  margin-top: var(--ui-space-2);
+}
+
+#appVersion {
+  width: 100%;
+  max-width: 1720px;
+  margin: 0 auto;
+  padding: 8px clamp(18px, 3vw, 48px);
+}
+
+#appVersion hr {
+  margin: 0 0 8px;
+  border-color: #e7ebf1;
+  opacity: 1;
+}
+
+html.dark #appVersion hr {
+  border-color: #293547;
+}
+
+#kopia .version-info {
+  margin: 0;
+  padding: 0;
+}
+
+#kopia .btn {
+  min-height: 36px;
+  margin-right: 0;
+  padding: var(--ui-space-2) var(--ui-space-3);
+  border-radius: 8px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  transition:
+    transform 120ms ease,
+    box-shadow 120ms ease,
+    filter 120ms ease;
+}
+
+#kopia .btn + .btn,
+#kopia .form-control + .btn,
+#kopia .form-select + .btn,
+#kopia .btn + .form-control,
+#kopia .btn + .form-select {
+  margin-left: var(--ui-space-2);
+}
+
+#kopia .input-group {
+  gap: var(--ui-space-2);
+}
+
+#kopia .input-group > .form-control,
+#kopia .input-group > .form-select,
+#kopia .input-group > .btn {
+  margin: 0;
+  border-radius: 8px;
+  min-height: 39px;
+}
+
+#kopia .btn:hover {
+  filter: brightness(0.96);
+  transform: translateY(-1px);
+}
+
+#kopia .btn-primary,
+#kopia .btn-success,
+#kopia .btn-secondary,
+#kopia .btn-danger,
+#kopia .btn-warning,
+#kopia .btn-submit,
+#kopia .btn-light {
+  color: #ffffff;
+}
+
+#kopia .form-control,
+#kopia .form-select,
+#kopia .form-control-sm {
+  min-height: 39px;
+  border-color: #dce2eb;
+  border-radius: 8px;
+  background-color: #ffffff;
+}
+
+html.dark #kopia .form-control,
+html.dark #kopia .form-select,
+html.dark #kopia .form-control-sm {
+  border-color: #39475b;
+  background-color: #182231;
+}
+
+#kopia input.form-control:read-only,
+#kopia textarea.form-control:read-only,
+#kopia .form-control:disabled,
+#kopia .form-select:disabled {
+  border-color: #d8dee8;
+  color: #758196;
+  background-color: #eef1f5;
+  opacity: 1;
+}
+
+html.dark #kopia input.form-control:read-only,
+html.dark #kopia textarea.form-control:read-only,
+html.dark #kopia .form-control:disabled,
+html.dark #kopia .form-select:disabled {
+  border-color: #39475b;
+  color: #9aa8bb;
+  background-color: #242e3d;
+}
+
+#kopia .form-check-input:disabled,
+#kopia .form-check-input[readonly] {
+  border-color: #d8dee8;
+  background-color: #eef1f5;
+}
+
+html.dark #kopia .form-check-input:disabled,
+html.dark #kopia .form-check-input[readonly] {
+  border-color: #39475b;
+  background-color: #242e3d;
+}
+
+#kopia .table {
+  overflow: hidden;
+  border-collapse: separate;
+  border-spacing: 0;
+  border: 1px solid #e7ebf1;
+  border-radius: 12px;
+  background: #ffffff;
+}
+
+html.dark #kopia .table {
+  border-color: #2c394c;
+  background: #171f2c;
+}
+
+#kopia .table thead.table-dark th {
+  padding: var(--ui-space-3) var(--ui-space-4);
+  border: 0;
+  border-bottom: 1px solid #e7ebf1;
+  color: #6b778b;
+  background: #f8f9fb;
+  font-size: 0.73rem;
+  font-weight: 700;
+  letter-spacing: 0.055em;
+  text-transform: uppercase;
+}
+
+html.dark #kopia .table thead.table-dark th {
+  border-color: #2c394c;
+  color: #aab6c8;
+  background: #202a39;
+}
+
+#kopia .table > :not(caption) > * > * {
+  padding: var(--ui-space-3) var(--ui-space-4);
+  border-bottom-color: #edf0f4;
+  background-color: transparent;
+  box-shadow: none;
+  vertical-align: middle;
+}
+
+#kopia .table td p {
+  margin-bottom: 0;
+}
+
+#kopia .directory-items .table > tbody > tr > td {
+  padding-top: var(--ui-space-1);
+  padding-bottom: var(--ui-space-1);
+  line-height: 1.15;
+}
+
+#kopia .notification-profile-fields > .col,
+#kopia .notification-email-server-fields > .col,
+#kopia .notification-email-credentials-fields > .col,
+#kopia .notification-email-address-fields > .col,
+#kopia .notification-webhook-fields > .col,
+#kopia .notification-pushover-fields > .col {
+  flex: 0 0 100%;
+  max-width: 100%;
+}
+
+#kopia .notification-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--ui-space-2);
+}
+
+#kopia .notification-actions > .btn {
+  margin: 0;
+  white-space: nowrap;
+}
+
+#kopia .snapshot-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ui-space-2);
+}
+
+#kopia .snapshot-actions > .btn {
+  margin-left: 0;
+  white-space: nowrap;
+}
+
+html.dark #kopia .table > :not(caption) > * > * {
+  border-bottom-color: #293547;
+}
+
+#kopia .table-striped > tbody > tr:nth-of-type(odd) > * {
+  background: #fbfcfe;
+}
+
+html.dark #kopia .table-striped > tbody > tr:nth-of-type(odd) > * {
+  background: #1a2432;
+}
+
+#kopia .policy-editor .accordion-body > .row {
+  align-items: flex-start;
+  row-gap: var(--ui-space-2);
+  margin-bottom: var(--ui-space-2);
+}
+
+#kopia .policy-editor .policyValue,
+#kopia .policy-editor .policyEffectiveValue {
+  min-width: 0;
+}
+
+#kopia .policy-editor .policyValue > .mb-3,
+#kopia .policy-editor .policyEffectiveValue > .mb-3 {
+  width: 100%;
+  margin-bottom: 0;
+}
+
+#kopia .policy-editor .policyValue .form-control,
+#kopia .policy-editor .policyValue .form-select,
+#kopia .policy-editor .policyEffectiveValue .form-control,
+#kopia .policy-editor .policyEffectiveValue .form-select {
+  width: 100%;
+}
+
+#kopia .policy-editor .policyEffectiveValue .form-check {
+  display: flex;
+  align-items: center;
+  min-height: 39px;
+  margin-bottom: 0;
+}
+
+#kopia .policy-editor .policyEffectiveValue .form-check-input {
+  margin-top: 0;
+}
+
+#kopia .table-hover > tbody > tr:hover > * {
+  background: color-mix(in srgb, var(--color-primary) 6%, transparent);
+}
+
+#kopia .card,
+#kopia .accordion-item {
+  overflow: hidden;
+  border-color: #e7ebf1;
+  border-radius: 12px;
+  background: #ffffff;
+  box-shadow: 0 5px 20px rgb(23 35 56 / 4%);
+}
+
+html.dark #kopia .card,
+html.dark #kopia .accordion-item {
+  border-color: #2c394c;
+  background: #171f2c;
+  box-shadow: none;
+}
+
+#kopia .page-title {
+  margin-left: 0;
+  color: inherit;
+  font-size: 1.25rem;
+}
+
+@media (max-width: 991.98px) {
+  #kopia .app-navbar-inner {
+    gap: var(--ui-space-3);
+  }
+
+  #kopia .app-navbar .navbar-collapse {
+    order: 3;
+    flex-basis: 100%;
+    padding: 8px 0 16px;
+  }
+
+  #kopia .app-nav {
+    align-items: stretch;
+  }
+
+  #kopia .app-nav .nav-link {
+    padding: var(--ui-space-2) var(--ui-space-3);
+  }
+}
+
+@media (min-width: 768px) {
+  #kopia .notification-profile-fields > .col,
+  #kopia .notification-email-credentials-fields > .col {
+    flex-basis: 33.3333%;
+    max-width: 33.3333%;
+  }
+
+  #kopia .notification-profile-fields > .col {
+    flex-basis: 50%;
+    max-width: 50%;
+  }
+
+  #kopia .notification-email-server-fields > .col:first-child {
+    flex-basis: 66.6667%;
+    max-width: 66.6667%;
+  }
+
+  #kopia .notification-email-server-fields > .col:last-child {
+    flex-basis: 33.3333%;
+    max-width: 33.3333%;
+  }
+
+  #kopia .notification-email-address-fields > .col {
+    flex-basis: 25%;
+    max-width: 25%;
+  }
+
+  #kopia .notification-webhook-fields > .col:first-child {
+    flex-basis: 50%;
+    max-width: 50%;
+  }
+
+  #kopia .notification-webhook-fields > .col:not(:first-child) {
+    flex-basis: 25%;
+    max-width: 25%;
+  }
+
+  #kopia .notification-pushover-fields > .col {
+    flex-basis: 33.3333%;
+    max-width: 33.3333%;
+  }
+}
+
+@media (max-width: 575.98px) {
+  #kopia .app-navbar-inner {
+    padding-inline: 16px;
+  }
+
+  #kopia a.repository-status {
+    max-width: 145px;
+    padding: var(--ui-space-2) var(--ui-space-3);
+    font-size: 0.72rem;
+  }
+
+  #kopia .app-main {
+    padding: 20px 14px;
+  }
 }

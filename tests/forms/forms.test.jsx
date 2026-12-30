@@ -257,6 +257,7 @@ describe("Form Field Components", () => {
 
       const input = container.querySelector('input[name="num"]');
       expect(input.classList.contains("is-invalid")).toBe(false);
+      expect(container.querySelector("label")).toHaveClass("required");
     });
   });
 

@@ -142,7 +142,7 @@ export class Snapshots extends Component {
       case "IDLE":
       case "PAUSED":
         return (
-          <>
+          <div className="snapshot-actions">
             <Button
               data-testid="edit-policy"
               as={Link}
@@ -162,7 +162,7 @@ export class Snapshots extends Component {
             >
               Snapshot Now
             </Button>
-          </>
+          </div>
         );
 
       case "PENDING":
@@ -338,6 +338,7 @@ export class Snapshots extends Component {
         id: "lastSnapshotSize",
         header: "Size",
         width: 120,
+        align: "right",
         accessorFn: (x) => x.lastSnapshot?.stats?.totalSize ?? 0,
         cell: (x) =>
           sizeWithFailures(x.cell.getValue(), x.row.original.lastSnapshot?.rootEntry?.summ ?? null, bytesStringBase2),
@@ -415,7 +416,7 @@ export class Snapshots extends Component {
           </Row>
         </div>
 
-        <KopiaTable data={sources} columns={columns} />
+        <KopiaTable data={sources} columns={columns} fitToAvailableHeight />
         <CLIEquivalent command={`snapshot list`} />
       </>
     );

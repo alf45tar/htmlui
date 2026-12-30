@@ -200,7 +200,6 @@ class TaskInternal extends Component {
                 <GoBackButton />
                 {task.status === "RUNNING" && (
                   <>
-                    &nbsp;
                     <Button size="sm" variant="danger" onClick={() => cancelTask(task.id)}>
                       <FontAwesomeIcon icon={faStopCircle} /> Stop{" "}
                     </Button>

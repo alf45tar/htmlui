@@ -166,12 +166,10 @@ class SnapshotCreateInternal extends Component {
   render() {
     return (
       <>
-        <Form.Group>
+        <Form.Group className="mb-4">
           <GoBackButton />
         </Form.Group>
-        <br />
-        <h4>New Snapshot</h4>
-        <br />
+        <h4 className="mb-4">New Snapshot</h4>
         <Row>
           <Col>
             {RequiredDirectory(this, null, "path", {
@@ -203,13 +201,16 @@ class SnapshotCreateInternal extends Component {
           </Col>
         </Row>
         {this.state.estimateTaskID && this.state.estimateTaskVisible && (
-          <SnapshotEstimation taskID={this.state.estimateTaskID} hideDescription={true} showZeroCounters={true} />
+          <div className="mt-3">
+            <SnapshotEstimation taskID={this.state.estimateTaskID} hideDescription={true} showZeroCounters={true} />
+          </div>
         )}
-        <br />
         {this.state.resolvedSource && (
-          <Row>
+          <Row className="mt-4">
             <Col xs={12}>
-              <Form.Text>{this.state.resolvedSource ? this.state.resolvedSource.path : this.state.path}</Form.Text>
+              <Form.Text className="d-block mb-3">
+                {this.state.resolvedSource ? this.state.resolvedSource.path : this.state.path}
+              </Form.Text>
               <PolicyEditor
                 ref={this.policyEditorRef}
                 embedded
@@ -220,10 +221,11 @@ class SnapshotCreateInternal extends Component {
             </Col>
           </Row>
         )}
-        <br />
-        <CLIEquivalent
-          command={`snapshot create ${this.state.resolvedSource ? this.state.resolvedSource.path : this.state.path}`}
-        />
+        <div className="mt-4">
+          <CLIEquivalent
+            command={`snapshot create ${this.state.resolvedSource ? this.state.resolvedSource.path : this.state.path}`}
+          />
+        </div>
       </>
     );
   }

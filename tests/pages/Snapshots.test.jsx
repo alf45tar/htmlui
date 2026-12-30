@@ -129,6 +129,7 @@ describe("Snapshots component", () => {
       expect(screen.getByText("/home/user/documents")).toBeInTheDocument();
       expect(screen.getByText("/home/user/photos")).toBeInTheDocument();
     });
+    expect(screen.queryByText(/^Page Size:/)).not.toBeInTheDocument();
 
     unmount();
   });
@@ -143,6 +144,8 @@ describe("Snapshots component", () => {
       expect(screen.getByText("Policy")).toBeInTheDocument();
       expect(screen.getByTestId("snapshot-now")).toBeInTheDocument();
     });
+
+    expect(screen.getByTestId("edit-policy").parentElement).toHaveClass("snapshot-actions");
 
     unmount();
   });

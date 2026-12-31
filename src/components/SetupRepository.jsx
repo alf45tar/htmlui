@@ -384,15 +384,15 @@ export class SetupRepository extends Component {
   }
 
   toggleAdvancedButton() {
-    // Determine button icon and text based upon component state.
     const icon = this.state.showAdvanced ? faAngleDoubleUp : faAngleDoubleDown;
     const text = this.state.showAdvanced ? "Hide Advanced Options" : "Show Advanced Options";
 
     return (
       <Button
         data-testid="advanced-options"
+        className="setup-advanced-toggle"
         onClick={this.toggleAdvanced}
-        variant="primary"
+        variant="outline-secondary"
         aria-controls="advanced-options-div"
         aria-expanded={this.state.showAdvanced}
         size="sm"
@@ -400,6 +400,27 @@ export class SetupRepository extends Component {
         <FontAwesomeIcon icon={icon} style={{ marginRight: 4 }} />
         {text}
       </Button>
+    );
+  }
+
+  renderAdvancedOptions(description, children, variant = "") {
+    return (
+      <>
+        <div className="setup-advanced-toggle-row">{this.toggleAdvancedButton()}</div>
+        <Collapse in={this.state.showAdvanced}>
+          <section
+            id="advanced-options-div"
+            className={`setup-advanced-options ${variant}`.trim()}
+            aria-label="Advanced options"
+          >
+            <div className="setup-advanced-options-heading">
+              <h4>Advanced options</h4>
+              <p>{description}</p>
+            </div>
+            <div className="setup-advanced-options-content">{children}</div>
+          </section>
+        </Collapse>
+      </>
     );
   }
 
@@ -425,9 +446,9 @@ export class SetupRepository extends Component {
             placeholder: "enter repository password again",
           })}
         </Row>
-        <div style={{ marginTop: "1rem" }}>{this.toggleAdvancedButton()}</div>
-        <Collapse in={this.state.showAdvanced}>
-          <div id="advanced-options-div" style={{ marginTop: "1rem" }}>
+        {this.renderAdvancedOptions(
+          "Customize encryption, storage format, and other repository settings.",
+          <>
             <Row>
               <Form.Group as={Col}>
                 <Form.Label className="required">Encryption</Form.Label>
@@ -521,13 +542,13 @@ export class SetupRepository extends Component {
               </Col>
             </Row>
             {this.overrideUsernameHostnameRow()}
-            <Row style={{ marginTop: "1rem" }}>
+            <Row className="setup-advanced-note-row">
               <Form.Group as={Col}>
                 <Form.Text>Additional parameters can be set when creating repository using command line.</Form.Text>
               </Form.Group>
             </Row>
-          </div>
-        </Collapse>
+          </>,
+        )}
         {this.connectionErrorInfo()}
         <hr />
         <Button
@@ -622,9 +643,9 @@ export class SetupRepository extends Component {
             "Helps to distinguish between multiple connected repositories",
           )}
         </Row>
-        {this.toggleAdvancedButton()}
-        <Collapse in={this.state.showAdvanced}>
-          <div id="advanced-options-div" className="advancedOptions">
+        {this.renderAdvancedOptions(
+          "Adjust connection behavior and override the repository identity if needed.",
+          <>
             <Row>
               {RequiredBoolean(
                 this,
@@ -634,8 +655,9 @@ export class SetupRepository extends Component {
               )}
             </Row>
             {this.overrideUsernameHostnameRow()}
-          </div>
-        </Collapse>
+          </>,
+          "setup-advanced-options-connect",
+        )}
         {this.connectionErrorInfo()}
         <hr />
         <Button

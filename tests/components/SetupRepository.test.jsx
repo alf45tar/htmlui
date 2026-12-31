@@ -42,6 +42,10 @@ it("can create new repository when not initialized", async () => {
   fireEvent.change(await findByTestId(container, "control-path"), { target: { value: "some-path" } });
   await act(() => fireEvent.click(getByTestId("submit-button")));
 
+  await act(() => fireEvent.click(getByTestId("advanced-options")));
+  expect(container.querySelector(".setup-advanced-options")).toBeTruthy();
+  expect(getByTestId("advanced-options").getAttribute("aria-expanded")).toBe("true");
+
   fireEvent.change(await findByTestId(container, "control-password"), { target: { value: "foo" } });
 
   fireEvent.click(getByTestId("submit-button"));
@@ -68,6 +72,11 @@ it("can connect to existing repository when already initialized", async () => {
   fireEvent.change(await findByTestId(container, "control-path"), { target: { value: "some-path" } });
   await act(() => fireEvent.click(getByTestId("submit-button")));
   fireEvent.change(await findByTestId(container, "control-password"), { target: { value: "foo" } });
+  await act(() => fireEvent.click(getByTestId("advanced-options")));
+  expect(container.querySelector(".setup-advanced-options").classList.contains("setup-advanced-options-connect")).toBe(
+    true,
+  );
+  expect(getByTestId("advanced-options").getAttribute("aria-expanded")).toBe("true");
 
   await act(() => fireEvent.click(getByTestId("submit-button")));
   await waitFor(() => serverMock.history.post.length == 1);

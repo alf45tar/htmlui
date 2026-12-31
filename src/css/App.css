@@ -19,6 +19,42 @@ body {
   --ui-space-6: 24px;
 }
 
+html.fs-7 #kopia {
+  --ui-space-1: 3px;
+  --ui-space-2: 6px;
+  --ui-space-3: 9px;
+  --ui-space-4: 12px;
+  --ui-space-6: 18px;
+}
+
+html.fs-7 #kopia .app-navbar-inner {
+  min-height: 64px;
+  padding-inline: clamp(14px, 2vw, 32px);
+}
+
+html.fs-7 #kopia .App-logo {
+  width: 32px;
+  height: 32px;
+}
+
+html.fs-7 #kopia .app-nav .nav-link-icon {
+  flex-basis: 32px;
+  width: 32px;
+  height: 32px;
+}
+
+html.fs-7 #kopia .app-main {
+  padding: clamp(16px, 2vw, 32px) clamp(14px, 2vw, 32px);
+}
+
+html.fs-7 #kopia .btn {
+  min-height: 32px;
+}
+
+html.fs-7 #appVersion {
+  padding: 6px clamp(14px, 2vw, 32px);
+}
+
 .container-fluid {
   color: var(--color-text-body);
 }
@@ -262,11 +298,88 @@ body {
   vertical-align: middle;
 }
 
-#kopia .advancedOptions {
-  background-color: var(--background-color);
+#kopia .setup-advanced-toggle-row {
+  margin-top: var(--ui-space-3);
+}
+
+#kopia .setup-advanced-toggle {
+  border-color: #cbd3df;
+  background-color: transparent;
   color: var(--color-text-body);
-  padding: 10px;
-  border: 1px solid #ccc;
+}
+
+#kopia .setup-advanced-toggle:hover,
+#kopia .setup-advanced-toggle:focus,
+#kopia .setup-advanced-toggle:active {
+  border-color: #aab5c4;
+  background-color: #eef1f5;
+  color: var(--color-text-body);
+  filter: none;
+}
+
+html.dark #kopia .setup-advanced-toggle {
+  border-color: #526176;
+}
+
+html.dark #kopia .setup-advanced-toggle:hover,
+html.dark #kopia .setup-advanced-toggle:focus,
+html.dark #kopia .setup-advanced-toggle:active {
+  border-color: #718198;
+  background-color: #2c394c;
+}
+
+#kopia .setup-advanced-options {
+  margin-top: var(--ui-space-3);
+  padding: var(--ui-space-4);
+  border: 1px solid #e7ebf1;
+  border-radius: 10px;
+  background: #f8f9fb;
+}
+
+html.dark #kopia .setup-advanced-options {
+  border-color: #2c394c;
+  background: #171f2b;
+}
+
+#kopia .setup-advanced-options.setup-advanced-options-connect,
+html.dark #kopia .setup-advanced-options.setup-advanced-options-connect {
+  border: 0;
+  background: transparent;
+}
+
+#kopia .setup-advanced-options-heading {
+  margin-bottom: var(--ui-space-3);
+}
+
+#kopia .setup-advanced-options-heading h4 {
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
+#kopia .setup-advanced-options-heading p {
+  margin: 4px 0 0;
+  color: #78869b;
+  font-size: 0.84rem;
+}
+
+#kopia .setup-advanced-options-content > .row + .row {
+  margin-top: var(--ui-space-2);
+}
+
+#kopia .setup-advanced-note-row {
+  margin-top: var(--ui-space-3);
+}
+
+#kopia .setup-advanced-options-content .form-group,
+#kopia .setup-advanced-options-content .form-check {
+  margin-bottom: var(--ui-space-2);
+}
+
+@media (max-width: 767.98px) {
+  #kopia .setup-advanced-options {
+    padding: var(--ui-space-3);
+  }
 }
 
 .providerSpecificParams {

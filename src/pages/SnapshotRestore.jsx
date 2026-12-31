@@ -11,7 +11,7 @@ import { RequiredBoolean } from "../forms/RequiredBoolean";
 import { RequiredField } from "../forms/RequiredField";
 import { RequiredNumberField } from "../forms/RequiredNumberField";
 import { errorAlert } from "../utils/uiutil";
-import { GoBackButton } from "../components/GoBackButton";
+import { PageHeader } from "../components/PageHeader";
 import PropTypes from "prop-types";
 
 export class SnapshotRestoreInternal extends Component {
@@ -95,21 +95,21 @@ export class SnapshotRestoreInternal extends Component {
   render() {
     if (this.state.restoreTask) {
       return (
-        <p>
-          <GoBackButton />
-          <Link replace={true} to={"/tasks/" + this.state.restoreTask}>
-            Go To Restore Task
-          </Link>
-          .
-        </p>
+        <>
+          <PageHeader eyebrow="Snapshots" title="Restore" backButton />
+          <p>
+            <Link replace={true} to={"/tasks/" + this.state.restoreTask}>
+              Go To Restore Task
+            </Link>
+            .
+          </p>
+        </>
       );
     }
 
     return (
       <div className="padded-top">
-        <GoBackButton />
-        &nbsp;<span className="page-title">Restore</span>
-        <hr />
+        <PageHeader eyebrow="Snapshots" title="Restore" backButton />
         <Form onSubmit={this.start}>
           <Row>
             {RequiredField(

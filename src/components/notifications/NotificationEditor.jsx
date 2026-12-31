@@ -10,7 +10,6 @@ import Col from "react-bootstrap/Col";
 import Dropdown from "react-bootstrap/Dropdown";
 import Form from "react-bootstrap/Form";
 import Row from "react-bootstrap/Row";
-import Table from "react-bootstrap/Table";
 import { handleChange, stateProperty, valueToNumber } from "../../forms";
 import { RequiredField } from "../../forms/RequiredField";
 
@@ -249,58 +248,15 @@ export class NotificationEditor extends Component {
   }
 
   renderList() {
+    const profiles = this.state.notificationProfiles || [];
+
     return (
-      <>
-        {this.state.notificationProfiles && this.state.notificationProfiles.length > 0 ? (
-          <Row>
-            <Table striped bordered hover>
-              <thead>
-                <tr>
-                  <th>Profile</th>
-                  <th>Method</th>
-                  <th>Minimum Severity</th>
-                  <th>Actions</th>
-                </tr>
-              </thead>
-              <tbody>
-                {this.state.notificationProfiles.map((p) => (
-                  <tr key={p.profile}>
-                    <td>{p.profile}</td>
-                    <td>{notificationMethods[p.method.type].displayName}</td>
-                    <td>{severityName(p.minSeverity)}</td>
-                    <td>
-                      <div className="notification-actions">
-                        <Button size="sm" variant="success" onClick={() => this.setEditedProfile(p, false)}>
-                          Edit
-                        </Button>
-                        <Button size="sm" onClick={() => this.duplicateProfile(p)}>
-                          Duplicate
-                        </Button>
-                        <Button size="sm" variant="secondary" onClick={() => this.sendTestNotification(p)}>
-                          Send Test Notification
-                        </Button>
-                        <Button size="sm" onClick={() => this.deleteProfile(p.profile)} variant="danger">
-                          Delete
-                        </Button>
-                      </div>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </Table>
-          </Row>
-        ) : (
-          <Row>
-            <p className="mb-2">
-              <Badge bg="warning" text="dark">
-                Important
-              </Badge>
-              &nbsp;You don&apos;t have any notification profiles defined.
-            </p>
-            <p className="mb-0">Click the button below to add a new profile to receive notifications from Kopia.</p>
-          </Row>
-        )}
-        <Row>
+      <div className="notification-profile-manager">
+        <div className="notification-profile-list-header">
+          <div>
+            <h2>Notification profiles</h2>
+            <p>Manage where and when Kopia sends notifications.</p>
+          </div>
           <Dropdown>
             <Dropdown.Toggle size="sm" variant="primary" id="newProfileButton">
               Create New Profile
@@ -310,7 +266,6 @@ export class NotificationEditor extends Component {
                 <Dropdown.Item
                   key={k}
                   onClick={() =>
-                    // create empty profile
                     this.setEditedProfile(
                       {
                         profile: this.newProfileName(k),
@@ -326,8 +281,58 @@ export class NotificationEditor extends Component {
               ))}
             </Dropdown.Menu>
           </Dropdown>
-        </Row>
-      </>
+        </div>
+        {profiles.length > 0 ? (
+          <div className="notification-profile-list">
+            {profiles.map((p) => (
+              <article className="notification-profile-card card" key={p.profile}>
+                <div className="notification-profile-details">
+                  <div className="notification-profile-field">
+                    <span className="notification-profile-label">Profile</span>
+                    <strong>{p.profile}</strong>
+                  </div>
+                  <div className="notification-profile-field">
+                    <span className="notification-profile-label">Method</span>
+                    <span>{notificationMethods[p.method.type].displayName}</span>
+                  </div>
+                  <div className="notification-profile-field">
+                    <span className="notification-profile-label">Minimum Severity</span>
+                    <span>{severityName(p.minSeverity)}</span>
+                  </div>
+                </div>
+                <div
+                  className="notification-actions notification-profile-actions"
+                  role="group"
+                  aria-label={`Actions for ${p.profile}`}
+                >
+                  <Button size="sm" variant="primary" onClick={() => this.setEditedProfile(p, false)}>
+                    Edit
+                  </Button>
+                  <Button size="sm" variant="secondary" onClick={() => this.duplicateProfile(p)}>
+                    Duplicate
+                  </Button>
+                  <Button size="sm" variant="light" onClick={() => this.sendTestNotification(p)}>
+                    Send Test Notification
+                  </Button>
+                  <Button size="sm" variant="danger" onClick={() => this.deleteProfile(p.profile)}>
+                    Delete
+                  </Button>
+                </div>
+              </article>
+            ))}
+          </div>
+        ) : (
+          <div className="notification-empty-state">
+            <Badge bg="warning" text="dark">
+              Important
+            </Badge>
+            <div>
+              <strong>You don&apos;t have any notification profiles defined.</strong>
+              <p>Click Create New Profile to add a destination for notifications from Kopia.</p>
+            </div>
+          </div>
+        )}
+      </div>
     );
   }
 

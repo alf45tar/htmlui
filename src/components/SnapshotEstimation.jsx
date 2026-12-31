@@ -4,9 +4,8 @@ import axios from "axios";
 import React, { Component, use } from "react";
 import Button from "react-bootstrap/Button";
 import Spinner from "react-bootstrap/esm/Spinner";
-import Form from "react-bootstrap/Form";
 import { Logs } from "./Logs";
-import { sizeDisplayName } from "../utils/formatutils";
+import { formatCount, sizeDisplayName } from "../utils/formatutils";
 import { redirect } from "../utils/uiutil";
 import { cancelTask } from "../utils/taskutil";
 import { UIPreferencesContext } from "../contexts/UIPreferencesContext";
@@ -76,6 +75,7 @@ export class SnapshotEstimationInternal extends Component {
       return (
         <>
           <Spinner animation="border" variant="primary" size="sm" />
+          <span>Estimating</span>
         </>
       );
     }
@@ -85,7 +85,7 @@ export class SnapshotEstimationInternal extends Component {
     }
 
     if (task.status === "CANCELED") {
-      return "(Canceled)";
+      return "Canceled";
     }
 
     return task.status;
@@ -102,40 +102,76 @@ export class SnapshotEstimationInternal extends Component {
       return <p>Loading ...</p>;
     }
 
+    const metrics = task.counters
+      ? [
+          {
+            label: "Bytes",
+            value: sizeDisplayName(task.counters["Bytes"]?.value, bytesStringBase2),
+            detailLabel: "Excluded",
+            detailValue: sizeDisplayName(task.counters["Excluded Bytes"]?.value, bytesStringBase2),
+          },
+          {
+            label: "Files",
+            value: formatCount(task.counters["Files"]?.value),
+            detailLabel: "Excluded",
+            detailValue: formatCount(task.counters["Excluded Files"]?.value),
+          },
+          {
+            label: "Directories",
+            value: formatCount(task.counters["Directories"]?.value),
+            detailLabel: "Excluded",
+            detailValue: formatCount(task.counters["Excluded Directories"]?.value),
+          },
+          {
+            label: "Errors",
+            value: formatCount(task.counters["Errors"]?.value),
+            detailLabel: "Ignored",
+            detailValue: formatCount(task.counters["Ignored Errors"]?.value),
+          },
+        ]
+      : [];
+
     return (
-      <>
+      <section className="snapshot-estimate" aria-label="Snapshot estimate details">
+        <div className="snapshot-estimate-header">
+          <div className="snapshot-estimate-status">{this.taskStatusDescription(task)}</div>
+          <div className="snapshot-estimate-actions">
+            {task.status === "RUNNING" && (
+              <Button size="sm" variant="light" onClick={() => cancelTask(task.id)}>
+                <FontAwesomeIcon icon={faStopCircle} color="red" /> Cancel
+              </Button>
+            )}
+            {this.state.showLog ? (
+              <Button size="sm" variant="light" onClick={() => this.setState({ showLog: false })}>
+                <FontAwesomeIcon icon={faChevronCircleUp} /> Hide Log
+              </Button>
+            ) : (
+              <Button size="sm" variant="light" onClick={() => this.setState({ showLog: true })}>
+                <FontAwesomeIcon icon={faChevronCircleDown} /> Show Log
+              </Button>
+            )}
+          </div>
+        </div>
         {task.counters && (
-          <Form.Text className="estimateResults">
-            {this.taskStatusDescription(task)} Bytes:{" "}
-            <b>{sizeDisplayName(task.counters["Bytes"]?.value, bytesStringBase2)}</b> (
-            <b>{sizeDisplayName(task.counters["Excluded Bytes"]?.value, bytesStringBase2)}</b> excluded) Files:{" "}
-            <b>{task.counters["Files"]?.value}</b> (<b>{task.counters["Excluded Files"]?.value}</b> excluded)
-            Directories: <b>{task.counters["Directories"]?.value}</b> (
-            <b>{task.counters["Excluded Directories"]?.value}</b> excluded) Errors:{" "}
-            <b>{task.counters["Errors"]?.value}</b> (<b>{task.counters["Ignored Errors"]?.value}</b> ignored)
-          </Form.Text>
+          <div className="snapshot-estimate-grid">
+            {metrics.map((metric) => (
+              <div className="snapshot-estimate-metric" key={metric.label}>
+                <span className="snapshot-estimate-label">{metric.label}</span>
+                <strong className="snapshot-estimate-value">{metric.value}</strong>
+                <div className="snapshot-estimate-detail">
+                  <span>{metric.detailLabel}</span>
+                  <strong>{metric.detailValue}</strong>
+                </div>
+              </div>
+            ))}
+          </div>
         )}
-        {task.status === "RUNNING" && (
-          <>
-            &nbsp;
-            <Button size="sm" variant="light" onClick={() => cancelTask(task.id)}>
-              <FontAwesomeIcon icon={faStopCircle} color="red" /> Cancel{" "}
-            </Button>
-          </>
-        )}
-        {this.state.showLog ? (
-          <>
-            <Button size="sm" variant="light" onClick={() => this.setState({ showLog: false })}>
-              <FontAwesomeIcon icon={faChevronCircleUp} /> Hide Log
-            </Button>
+        {this.state.showLog && (
+          <div className="snapshot-estimate-log">
             <Logs taskID={this.taskID(this.props)} />
-          </>
-        ) : (
-          <Button size="sm" variant="light" onClick={() => this.setState({ showLog: true })}>
-            <FontAwesomeIcon icon={faChevronCircleDown} /> Show Log
-          </Button>
+          </div>
         )}
-      </>
+      </section>
     );
   }
 }

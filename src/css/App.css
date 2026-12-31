@@ -218,7 +218,7 @@ body {
   padding: 0;
 }
 
-.active {
+#kopia .nav-tabs .nav-link.active {
   font-weight: bold;
 }
 
@@ -350,6 +350,26 @@ div.tab-body {
   line-height: 1.2;
 }
 
+#kopia .logs-table .elide {
+  white-space: nowrap;
+}
+
+#kopia .logs-table.wrap-lines .table {
+  table-layout: fixed;
+  width: 100%;
+}
+
+#kopia .logs-table.wrap-lines .elide {
+  overflow-wrap: anywhere;
+  text-overflow: clip;
+  white-space: normal;
+}
+
+#kopia .logs-table.wrap-lines .elide code {
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
 .loglevel-0 {
   color: var(--color-text-body);
 }
@@ -429,8 +449,114 @@ div.tab-body {
   padding-left: 40px;
 }
 
-.estimateResults {
-  font-size: 95%;
+#kopia .snapshot-estimate {
+  display: grid;
+  gap: var(--ui-space-3);
+  padding: var(--ui-space-3);
+  border: 1px solid #e7ebf1;
+  border-radius: 10px;
+  background: #ffffff;
+}
+
+html.dark #kopia .snapshot-estimate {
+  border-color: #2c394c;
+  background: #171f2b;
+}
+
+#kopia .snapshot-estimate-header,
+#kopia .snapshot-estimate-actions,
+#kopia .snapshot-estimate-status {
+  display: flex;
+  align-items: center;
+}
+
+#kopia .snapshot-estimate-header {
+  justify-content: space-between;
+  gap: var(--ui-space-3);
+}
+
+#kopia .snapshot-estimate-actions,
+#kopia .snapshot-estimate-status {
+  gap: var(--ui-space-2);
+}
+
+#kopia .snapshot-estimate-actions {
+  flex-wrap: wrap;
+}
+
+#kopia .snapshot-estimate-actions .btn {
+  margin-right: 0;
+}
+
+#kopia .snapshot-estimate-status {
+  color: #59677c;
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+
+html.dark #kopia .snapshot-estimate-status {
+  color: #b7c3d4;
+}
+
+#kopia .snapshot-estimate-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--ui-space-2);
+}
+
+#kopia .snapshot-estimate-metric {
+  display: grid;
+  min-width: 0;
+  gap: 4px;
+  padding: var(--ui-space-2) var(--ui-space-3);
+  border-radius: 8px;
+  background: #f8f9fb;
+}
+
+html.dark #kopia .snapshot-estimate-metric {
+  background: #202a39;
+}
+
+#kopia .snapshot-estimate-label {
+  color: #78869b;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+#kopia .snapshot-estimate-value {
+  overflow-wrap: anywhere;
+  font-size: 1.05rem;
+  font-variant-numeric: tabular-nums;
+}
+
+#kopia .snapshot-estimate-detail {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--ui-space-2);
+  color: #78869b;
+  font-size: 0.78rem;
+}
+
+#kopia .snapshot-estimate-detail strong {
+  color: var(--color-text-body);
+  font-variant-numeric: tabular-nums;
+}
+
+#kopia .snapshot-estimate-log {
+  min-width: 0;
+}
+
+@media (max-width: 767.98px) {
+  #kopia .snapshot-estimate-header {
+    align-items: flex-start;
+    flex-wrap: wrap;
+  }
+
+  #kopia .snapshot-estimate-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 .list-actions {
@@ -709,10 +835,6 @@ html.dark #kopia a.repository-status:hover {
   padding: clamp(22px, 3vw, 44px) clamp(18px, 3vw, 48px);
 }
 
-#kopia .repository-details > .row + .row {
-  margin-top: var(--ui-space-2);
-}
-
 #appVersion {
   width: 100%;
   max-width: 1720px;
@@ -902,6 +1024,102 @@ html.dark #kopia .table thead.table-dark th {
   white-space: nowrap;
 }
 
+#kopia .notification-profile-manager {
+  display: grid;
+  gap: var(--ui-space-4);
+}
+
+#kopia .notification-profile-list-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--ui-space-3);
+}
+
+#kopia .notification-profile-list-header h2 {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
+#kopia .notification-profile-list-header p {
+  margin: var(--ui-space-1) 0 0;
+  color: #78869b;
+  font-size: 0.88rem;
+}
+
+#kopia .notification-profile-list {
+  display: grid;
+  gap: var(--ui-space-3);
+}
+
+#kopia .notification-profile-card {
+  display: grid;
+  gap: var(--ui-space-3);
+  padding: var(--ui-space-4);
+}
+
+#kopia .notification-profile-details {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--ui-space-3);
+}
+
+#kopia .notification-profile-field {
+  display: grid;
+  min-width: 0;
+  align-content: start;
+  gap: var(--ui-space-1);
+}
+
+#kopia .notification-profile-label {
+  color: #78869b;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.055em;
+  text-transform: uppercase;
+}
+
+#kopia .notification-profile-field > :last-child {
+  overflow-wrap: anywhere;
+}
+
+#kopia .notification-profile-actions {
+  justify-content: flex-end;
+  padding-top: var(--ui-space-3);
+  border-top: 1px solid #e7ebf1;
+}
+
+html.dark #kopia .notification-profile-actions {
+  border-color: #2c394c;
+}
+
+#kopia .notification-empty-state {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--ui-space-3);
+  padding: var(--ui-space-4);
+  border: 1px solid #e7ebf1;
+  border-radius: 12px;
+  background: #f8f9fb;
+}
+
+html.dark #kopia .notification-empty-state {
+  border-color: #2c394c;
+  background: #202a39;
+}
+
+#kopia .notification-empty-state strong {
+  display: block;
+}
+
+#kopia .notification-empty-state p {
+  margin: var(--ui-space-1) 0 0;
+  color: #78869b;
+  font-size: 0.88rem;
+}
+
 #kopia .snapshot-actions {
   display: flex;
   flex-wrap: wrap;
@@ -925,10 +1143,167 @@ html.dark #kopia .table-striped > tbody > tr:nth-of-type(odd) > * {
   background: #1a2432;
 }
 
-#kopia .policy-editor .accordion-body > .row {
+#kopia .policy-editor .policy-section-body > .row {
   align-items: flex-start;
   row-gap: var(--ui-space-2);
   margin-bottom: var(--ui-space-2);
+}
+
+#kopia .category-tabs-layout {
+  align-items: flex-start;
+  margin-bottom: var(--ui-space-4);
+}
+
+#kopia .category-tabs-nav-column {
+  position: sticky;
+  top: var(--ui-space-4);
+  max-height: calc(100vh - var(--ui-space-6) * 2);
+  overflow-y: auto;
+}
+
+#kopia .category-tabs-nav {
+  gap: var(--ui-space-1);
+}
+
+#kopia .category-tabs-nav .nav-item {
+  width: 100%;
+}
+
+#kopia .category-tabs-nav .nav-link {
+  display: flex;
+  width: 100%;
+  min-height: 40px;
+  align-items: center;
+  gap: var(--ui-space-3);
+  padding: var(--ui-space-2) var(--ui-space-3);
+  border-radius: 9px;
+  color: #66748a;
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.25;
+  text-align: left;
+  white-space: nowrap;
+}
+
+html.dark #kopia .category-tabs-nav .nav-link {
+  color: #aab6c8;
+}
+
+#kopia .category-tabs-nav .nav-link:hover {
+  color: var(--color-primary);
+  background: color-mix(in srgb, var(--color-primary) 9%, transparent);
+}
+
+#kopia .category-tabs-nav .nav-link.active,
+html.dark #kopia .category-tabs-nav .nav-link.active {
+  color: var(--color-text);
+  background: var(--color-primary);
+}
+
+#kopia .category-tabs-nav .nav-link svg {
+  display: block;
+  width: 16px;
+  height: 16px;
+  flex: 0 0 16px;
+}
+
+#kopia .preferences-setting-header {
+  margin-bottom: var(--ui-space-3);
+}
+
+#kopia .preferences-setting-header h2 {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
+#kopia .preferences-setting-header p {
+  margin: var(--ui-space-1) 0 0;
+  color: #78869b;
+  font-size: 0.88rem;
+}
+
+#kopia .preferences-setting-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--ui-space-3);
+}
+
+#kopia .preferences-setting-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(220px, min(360px, 42%));
+  align-items: center;
+  gap: var(--ui-space-4);
+  margin-bottom: 0;
+  padding: var(--ui-space-4);
+}
+
+#kopia .preferences-setting-copy {
+  display: grid;
+  gap: var(--ui-space-1);
+}
+
+#kopia .preferences-setting-card .form-label {
+  margin-bottom: 0;
+  font-weight: 700;
+}
+
+#kopia .preferences-setting-card .form-text {
+  margin-top: 0;
+  line-height: 1.4;
+}
+
+#kopia .policy-editor .policy-section-title {
+  display: flex;
+  align-items: center;
+  gap: var(--ui-space-3);
+  margin: 0;
+  padding: var(--ui-space-3) var(--ui-space-4);
+  border-bottom: 1px solid #e7ebf1;
+  color: #26354b;
+  background: #f8f9fb;
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+#kopia .policy-editor .policy-section-title svg {
+  color: var(--color-primary);
+}
+
+#kopia .policy-editor .policy-section-body {
+  padding: var(--ui-space-4);
+}
+
+html.dark #kopia .policy-editor .policy-section-title {
+  border-color: #2c394c;
+  color: #e2e8f0;
+  background: #202a39;
+}
+
+@media (max-width: 767.98px) {
+  #kopia .category-tabs-nav-column {
+    position: static;
+    max-height: none;
+    margin-bottom: var(--ui-space-3);
+    overflow: visible;
+  }
+
+  #kopia .category-tabs-nav {
+    flex-direction: row;
+    flex-wrap: nowrap;
+    gap: var(--ui-space-2);
+    overflow-x: auto;
+    padding-bottom: var(--ui-space-1);
+  }
+
+  #kopia .category-tabs-nav .nav-item {
+    flex: 0 0 auto;
+    width: auto;
+  }
+
+  #kopia .category-tabs-nav .nav-link {
+    width: auto;
+  }
 }
 
 #kopia .policy-editor .policyValue,
@@ -978,6 +1353,419 @@ html.dark #kopia .accordion-item {
   border-color: #2c394c;
   background: #171f2c;
   box-shadow: none;
+}
+
+#kopia .task-detail,
+#kopia .preferences-page {
+  display: grid;
+  gap: var(--ui-space-4);
+}
+
+#kopia .page-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--ui-space-4);
+  margin-bottom: var(--ui-space-4);
+}
+
+#kopia .task-detail > .page-header,
+#kopia .preferences-page > .page-header {
+  margin-bottom: 0;
+}
+
+#kopia .page-header-main {
+  display: flex;
+  min-width: 0;
+  align-items: flex-start;
+  gap: var(--ui-space-3);
+}
+
+#kopia .page-header-main > .btn {
+  flex: 0 0 auto;
+}
+
+#kopia .page-header-actions {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: var(--ui-space-2);
+}
+
+#kopia .repository-connection-indicator {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ui-space-2);
+  padding: var(--ui-space-2) var(--ui-space-3);
+  border: 1px solid #b9e3ce;
+  border-radius: 999px;
+  color: #187a55;
+  background: #eaf8f1;
+  font-size: 0.82rem;
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+#kopia .repository-connection-indicator svg {
+  width: 14px;
+}
+
+html.dark #kopia .repository-connection-indicator {
+  border-color: #315d48;
+  color: #8bd5ad;
+  background: #1d3529;
+}
+
+#kopia .repository-page-content {
+  display: grid;
+  gap: var(--ui-space-4);
+}
+
+#kopia .repository-section {
+  overflow: hidden;
+}
+
+#kopia .repository-section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--ui-space-3);
+  padding: var(--ui-space-3) var(--ui-space-4);
+  border-bottom: 1px solid #e7ebf1;
+}
+
+html.dark #kopia .repository-section-heading {
+  border-color: #2c394c;
+}
+
+#kopia .repository-section-heading h2 {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
+#kopia .repository-section-heading p {
+  margin: var(--ui-space-1) 0 0;
+  color: #78869b;
+  font-size: 0.88rem;
+}
+
+#kopia .repository-section-body {
+  padding: var(--ui-space-4);
+}
+
+#kopia .repository-description-form .form-group {
+  margin: 0;
+}
+
+#kopia .repository-description-form .input-group {
+  flex-wrap: wrap;
+}
+
+#kopia .repository-description-form .input-group > .form-control {
+  flex: 1 1 260px;
+}
+
+#kopia .repository-details-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+  gap: var(--ui-space-3);
+}
+
+#kopia .repository-detail-config-file {
+  grid-column: 1 / -1;
+}
+
+#kopia .repository-detail-item {
+  display: grid;
+  min-width: 0;
+  align-content: start;
+  gap: var(--ui-space-1);
+  padding: var(--ui-space-3);
+  border: 1px solid #e7ebf1;
+  border-radius: 10px;
+  background: #f8f9fb;
+}
+
+html.dark #kopia .repository-detail-item {
+  border-color: #2c394c;
+  background: #202a39;
+}
+
+#kopia .repository-detail-label {
+  color: #78869b;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.055em;
+  text-transform: uppercase;
+}
+
+#kopia .repository-detail-item strong {
+  overflow-wrap: anywhere;
+}
+
+#kopia .page-eyebrow {
+  margin: 0 0 var(--ui-space-1);
+  color: #78869b;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+#kopia .page-header-title {
+  margin: 0;
+  font-size: clamp(1.2rem, 2vw, 1.65rem);
+  font-weight: 700;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+#kopia .task-overview {
+  display: grid;
+  gap: var(--ui-space-4);
+  padding: var(--ui-space-4);
+}
+
+#kopia .task-overview-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--ui-space-3);
+}
+
+#kopia .task-overview-item,
+#kopia .task-timestamp {
+  display: grid;
+  min-width: 0;
+  align-content: start;
+  gap: var(--ui-space-2);
+  padding: var(--ui-space-3);
+  border: 1px solid #e7ebf1;
+  border-radius: 10px;
+  background: #f8f9fb;
+}
+
+html.dark #kopia .task-overview-item,
+html.dark #kopia .task-timestamp {
+  border-color: #2c394c;
+  background: #202a39;
+}
+
+#kopia .task-overview-label {
+  color: #78869b;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.055em;
+  text-transform: uppercase;
+}
+
+#kopia .task-status-value {
+  display: inline-flex;
+  width: fit-content;
+  align-items: center;
+  gap: var(--ui-space-2);
+  padding: 5px 10px;
+  border-radius: 999px;
+  color: var(--task-status-color);
+  background: color-mix(in srgb, var(--task-status-color) 12%, transparent);
+}
+
+#kopia .task-status-success {
+  --task-status-color: #16835d;
+}
+
+#kopia .task-status-danger {
+  --task-status-color: #c64052;
+}
+
+#kopia .task-status-warning {
+  --task-status-color: #a87506;
+}
+
+#kopia .task-status-primary {
+  --task-status-color: var(--color-primary);
+}
+
+#kopia .task-duration-value {
+  font-size: 1.05rem;
+}
+
+#kopia .task-progress-detail {
+  padding-top: var(--ui-space-3);
+  border-top: 1px solid #e7ebf1;
+  color: #59677c;
+  line-height: 1.5;
+}
+
+html.dark #kopia .task-progress-detail {
+  border-color: #2c394c;
+  color: #b7c3d4;
+}
+
+#kopia .task-detail-alert {
+  margin: 0;
+}
+
+#kopia .task-counters,
+#kopia .task-logs {
+  min-width: 0;
+}
+
+#kopia .task-section-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--ui-space-3);
+  padding: var(--ui-space-3) var(--ui-space-4);
+  border-bottom: 1px solid #e7ebf1;
+}
+
+html.dark #kopia .task-section-heading {
+  border-color: #2c394c;
+}
+
+#kopia .task-section-heading h2 {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+#kopia .task-log-wrap-control {
+  margin-bottom: 0;
+  font-size: 0.82rem;
+}
+
+#kopia .task-section-heading > span {
+  color: #78869b;
+  font-size: 0.8rem;
+}
+
+#kopia .task-section-body {
+  padding: var(--ui-space-3) var(--ui-space-4);
+}
+
+#kopia .task-section-body .table {
+  margin-bottom: 0;
+}
+
+#kopia .task-counter-groups {
+  display: grid;
+  gap: var(--ui-space-3);
+}
+
+#kopia .task-counter-primary-groups {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--ui-space-3);
+}
+
+#kopia .task-counter-group {
+  min-width: 0;
+}
+
+#kopia .task-counter-primary-groups > .task-counter-group + .task-counter-group {
+  padding-left: var(--ui-space-3);
+  border-left: 1px solid #e7ebf1;
+}
+
+html.dark #kopia .task-counter-primary-groups > .task-counter-group + .task-counter-group {
+  border-color: #2c394c;
+}
+
+#kopia .task-counter-primary-groups > .task-counter-group:only-child {
+  grid-column: 1 / -1;
+}
+
+#kopia .task-counter-group h3 {
+  margin: 0 0 var(--ui-space-2);
+  color: #78869b;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.055em;
+  text-transform: uppercase;
+}
+
+#kopia .task-counter-list {
+  display: grid;
+  gap: var(--ui-space-1);
+}
+
+#kopia .task-counter {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ui-space-2);
+  padding: 6px var(--ui-space-2);
+  border-radius: 6px;
+  background: #f8f9fb;
+  font-size: 0.84rem;
+}
+
+html.dark #kopia .task-counter {
+  background: #202a39;
+}
+
+#kopia .task-counter > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+#kopia .task-counter > strong {
+  flex: 0 0 auto;
+  font-variant-numeric: tabular-nums;
+}
+
+#kopia .task-counter-other {
+  padding-top: var(--ui-space-3);
+  border-top: 1px solid #e7ebf1;
+}
+
+html.dark #kopia .task-counter-other {
+  border-color: #2c394c;
+}
+
+#kopia .task-counter-other .task-counter-list {
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+}
+
+#kopia .task-counters-empty {
+  margin: 0;
+  color: #78869b;
+  font-size: 0.9rem;
+}
+
+#kopia .task-timestamps {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--ui-space-3);
+}
+
+#kopia .task-timestamp strong {
+  overflow-wrap: anywhere;
+  font-size: 0.9rem;
+}
+
+#kopia .task-logs-body {
+  padding-top: var(--ui-space-2);
+  padding-bottom: 0;
+}
+
+#kopia .task-logs .task-section-heading,
+#kopia .task-logs .task-logs-body {
+  padding-inline: 0;
+}
+
+#kopia .task-logs .logs-table .table {
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  background: transparent;
+}
+
+#kopia .task-logs .logs-table .table > :not(caption) > * > * {
+  border: 0;
 }
 
 #kopia .page-title {
@@ -1062,5 +1850,49 @@ html.dark #kopia .accordion-item {
 
   #kopia .app-main {
     padding: 20px 14px;
+  }
+
+  #kopia .page-header {
+    flex-direction: column;
+  }
+
+  #kopia .page-header-main {
+    flex-wrap: wrap;
+  }
+
+  #kopia .page-header-actions {
+    align-self: flex-start;
+  }
+
+  #kopia .task-overview-grid,
+  #kopia .task-timestamps {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  #kopia .preferences-setting-card {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  #kopia .task-counter-primary-groups {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  #kopia .task-counter-primary-groups > .task-counter-group + .task-counter-group {
+    padding-top: var(--ui-space-3);
+    padding-left: 0;
+    border-top: 1px solid #e7ebf1;
+    border-left: 0;
+  }
+
+  #kopia .notification-profile-details {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  #kopia .notification-profile-actions {
+    justify-content: flex-start;
+  }
+
+  html.dark #kopia .task-counter-primary-groups > .task-counter-group + .task-counter-group {
+    border-color: #2c394c;
   }
 }

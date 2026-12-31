@@ -112,13 +112,20 @@ it("e2e", async () => {
     closeCalled++;
   }
 
-  const { getByTestId } = render(
+  const { container, getByTestId, getByRole } = render(
     <MemoryRouter>
       <PolicyEditor ref={ref} host="some-host" userName="some-user" path="some-path" close={closeFunc} />
     </MemoryRouter>,
   );
 
   await waitFor(() => expect(getByTestId("effective-retention.keepHourly").value).toBe("45"));
+  expect(container.querySelectorAll(".policy-section")).toHaveLength(10);
+  expect(container.querySelector(".accordion")).toBeNull();
+  const retentionTab = getByRole("tab", { name: /Snapshot Retention/ });
+  expect(retentionTab).toBeTruthy();
+  expect(getByRole("tab", { name: "Scheduling" }).getAttribute("aria-selected")).toBe("true");
+  fireEvent.click(retentionTab);
+  expect(retentionTab.getAttribute("aria-selected")).toBe("true");
   expect(getByTestId("effective-retention.keepLatest").value).toEqual("33");
 
   await waitFor(() =>

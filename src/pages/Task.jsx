@@ -4,16 +4,13 @@ import axios from "axios";
 import React, { Component, use } from "react";
 import Alert from "react-bootstrap/Alert";
 import Button from "react-bootstrap/Button";
-import Col from "react-bootstrap/Col";
 import Form from "react-bootstrap/Form";
-import Row from "react-bootstrap/Row";
-import Table from "react-bootstrap/Table";
 import Spinner from "react-bootstrap/Spinner";
 import { Logs } from "../components/Logs";
+import { PageHeader } from "../components/PageHeader";
 import { useNavigate, useLocation, useParams } from "react-router";
 import { formatDuration, sizeDisplayName } from "../utils/formatutils";
 import { redirect } from "../utils/uiutil";
-import { GoBackButton } from "../components/GoBackButton";
 import { cancelTask } from "../utils/taskutil";
 import { UIPreferencesContext } from "../contexts/UIPreferencesContext";
 import PropTypes from "prop-types";
@@ -26,6 +23,7 @@ class TaskInternal extends Component {
       isLoading: true,
       error: null,
       showLog: false,
+      wrapLogLines: false,
     };
 
     this.taskID = this.taskID.bind(this);
@@ -80,39 +78,64 @@ class TaskInternal extends Component {
 
   summaryControl(task) {
     const dur = formatDuration(task.startTime, task.endTime, true);
+    let statusLabel = "Running";
+    let statusVariant = "primary";
+    let detail = task.progressInfo;
+    let isActive = true;
 
     switch (task.status) {
       case "SUCCESS":
-        return (
-          <Alert size="sm" variant="success">
-            Task succeeded after {dur}.
-          </Alert>
-        );
+        statusLabel = "Succeeded";
+        statusVariant = "success";
+        detail = "Task completed successfully.";
+        isActive = false;
+        break;
 
       case "FAILED":
-        return (
-          <Alert variant="danger">
+        statusLabel = "Failed";
+        statusVariant = "danger";
+        detail = (
+          <Alert variant="danger" className="task-detail-alert">
             <b>Error:</b> {task.errorMessage}.
           </Alert>
         );
+        isActive = false;
+        break;
 
       case "CANCELED":
-        return <Alert variant="warning">Task canceled.</Alert>;
+        statusLabel = "Canceled";
+        statusVariant = "warning";
+        detail = "Task canceled.";
+        isActive = false;
+        break;
 
       case "CANCELING":
-        return (
-          <Alert variant="primary">
-            <Spinner animation="border" variant="warning" size="sm" /> Canceling {dur}: {task.progressInfo}.
-          </Alert>
-        );
+        statusLabel = "Canceling";
+        statusVariant = "warning";
+        break;
 
       default:
-        return (
-          <Alert variant="primary">
-            <Spinner animation="border" variant="primary" size="sm" /> Running for {dur}: {task.progressInfo}.
-          </Alert>
-        );
+        break;
     }
+
+    return (
+      <section className="task-overview card" aria-label="Task status and duration">
+        <div className="task-overview-grid">
+          <div className="task-overview-item">
+            <span className="task-overview-label">Status</span>
+            <div className={`task-status-value task-status-${statusVariant}`}>
+              {isActive && <Spinner animation="border" size="sm" aria-hidden="true" />}
+              <strong>{statusLabel}</strong>
+            </div>
+          </div>
+          <div className="task-overview-item">
+            <span className="task-overview-label">Duration</span>
+            <strong className="task-duration-value">{dur || "—"}</strong>
+          </div>
+        </div>
+        {detail && <div className="task-progress-detail">{detail}</div>}
+      </section>
+    );
   }
 
   valueThreshold() {
@@ -125,21 +148,30 @@ class TaskInternal extends Component {
 
   counterBadge(label, c) {
     const value = c?.value ?? 0;
-    if (value <= this.valueThreshold()) {
-      return "";
-    }
-
     let formatted = value.toLocaleString();
     if (c?.units === "bytes") {
       formatted = sizeDisplayName(value);
     }
 
     return (
-      <tr key={label}>
-        <td>{label}</td>
-        <td>{formatted}</td>
-      </tr>
+      <div className="task-counter" key={label}>
+        <span>{label}</span>
+        <strong>{formatted}</strong>
+      </div>
     );
+  }
+
+  counterGroup(label) {
+    const normalizedLabel = label.toLowerCase();
+    if (normalizedLabel.includes("hash")) {
+      return "Hashed";
+    }
+
+    if (normalizedLabel.includes("process")) {
+      return "Processed";
+    }
+
+    return "Other";
   }
 
   counterLevelToSortOrder(l) {
@@ -155,8 +187,13 @@ class TaskInternal extends Component {
     }
   }
 
-  sortedBadges(counters) {
+  counterGroups(counters) {
     let keys = Object.keys(counters);
+    const groups = {
+      Hashed: [],
+      Processed: [],
+      Other: [],
+    };
 
     // sort keys by their level and the name alphabetically.
     keys.sort((a, b) => {
@@ -177,12 +214,41 @@ class TaskInternal extends Component {
       return 0;
     });
 
-    return keys.map((c) => this.counterBadge(c, counters[c]));
+    keys.forEach((key) => {
+      const value = counters[key]?.value ?? 0;
+      if (value > this.valueThreshold()) {
+        groups[this.counterGroup(key)].push(this.counterBadge(key, counters[key]));
+      }
+    });
+
+    const hasVisibleCounters = Object.values(groups).some((group) => group.length > 0);
+    const renderGroup = (groupName) => {
+      if (groups[groupName].length === 0) {
+        return null;
+      }
+
+      return (
+        <section className="task-counter-group" key={groupName}>
+          <h3>{groupName}</h3>
+          <div className="task-counter-list">{groups[groupName]}</div>
+        </section>
+      );
+    };
+
+    return (
+      <div className="task-counter-groups">
+        <div className="task-counter-primary-groups">
+          {renderGroup("Hashed")}
+          {renderGroup("Processed")}
+        </div>
+        {groups.Other.length > 0 && <div className="task-counter-other">{renderGroup("Other")}</div>}
+        {!hasVisibleCounters && <p className="task-counters-empty">No counters to display.</p>}
+      </div>
+    );
   }
 
   render() {
     const { task, isLoading, error } = this.state;
-    const { bytesStringBase2 } = this.context;
     if (error) {
       return <p>{error.message}</p>;
     }
@@ -192,63 +258,57 @@ class TaskInternal extends Component {
     }
 
     return (
-      <Form>
+      <div className="task-detail">
         {this.props.navigate && (
-          <Row>
-            <Form.Group>
-              <h4>
-                <GoBackButton />
-                {task.status === "RUNNING" && (
-                  <>
-                    <Button size="sm" variant="danger" onClick={() => cancelTask(task.id)}>
-                      <FontAwesomeIcon icon={faStopCircle} /> Stop{" "}
-                    </Button>
-                  </>
-                )}
-                &nbsp;{task.kind}: {task.description}
-              </h4>
-            </Form.Group>
-          </Row>
+          <PageHeader
+            eyebrow="Task details"
+            title={`${task.kind}: ${task.description}`}
+            backButton
+            actions={
+              task.status === "RUNNING" ? (
+                <Button size="sm" variant="danger" onClick={() => cancelTask(task.id)}>
+                  <FontAwesomeIcon icon={faStopCircle} /> Stop Task
+                </Button>
+              ) : null
+            }
+          />
         )}
-        <Row>
-          <Col xs={12}>{this.summaryControl(task)}</Col>
-        </Row>
+        {this.summaryControl(task)}
         {task.counters && (
-          <Row>
-            <Col>
-              <Table bordered hover size="sm">
-                <thead>
-                  <tr>
-                    <th>Counter</th>
-                    <th>Value</th>
-                  </tr>
-                </thead>
-                <tbody>{this.sortedBadges(task.counters, bytesStringBase2)}</tbody>
-              </Table>
-            </Col>
-          </Row>
+          <section className="task-counters card">
+            <div className="task-section-heading">
+              <h2>Activity counters</h2>
+            </div>
+            <div className="task-section-body">{this.counterGroups(task.counters)}</div>
+          </section>
         )}
-        <Row>
-          <Col xs={6}>
-            <Form.Group>
-              <Form.Label>Started</Form.Label>
-              <Form.Control type="text" readOnly={true} value={new Date(task.startTime).toLocaleString()} />
-            </Form.Group>
-          </Col>
-          <Col xs={6}>
-            <Form.Group>
-              <Form.Label>Finished</Form.Label>
-              <Form.Control type="text" readOnly={true} value={new Date(task.endTime).toLocaleString()} />
-            </Form.Group>
-          </Col>
-        </Row>
-        <Row>
-          <Form.Group>
-            <Form.Label>Logs</Form.Label>
-            <Logs taskID={this.taskID(this.props)} />
-          </Form.Group>
-        </Row>
-      </Form>
+        <section className="task-timestamps" aria-label="Task timestamps">
+          <div className="task-timestamp">
+            <span className="task-overview-label">Started</span>
+            <strong>{new Date(task.startTime).toLocaleString()}</strong>
+          </div>
+          <div className="task-timestamp">
+            <span className="task-overview-label">Finished</span>
+            <strong>{task.endTime ? new Date(task.endTime).toLocaleString() : "Not finished"}</strong>
+          </div>
+        </section>
+        <section className="task-logs">
+          <div className="task-section-heading">
+            <h2>Logs</h2>
+            <Form.Check
+              className="task-log-wrap-control"
+              type="switch"
+              id="task-log-wrap-lines"
+              label="Wrap log lines"
+              checked={this.state.wrapLogLines}
+              onChange={(event) => this.setState({ wrapLogLines: event.target.checked })}
+            />
+          </div>
+          <div className="task-section-body task-logs-body">
+            <Logs taskID={this.taskID(this.props)} wrapLines={this.state.wrapLogLines} />
+          </div>
+        </section>
+      </div>
     );
   }
 }

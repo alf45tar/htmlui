@@ -19,9 +19,6 @@ describe("Logs Component", () => {
     // Create a new mock adapter instance for each test
     axiosMock = new MockAdapter(axios);
 
-    // Mock scrollIntoView since it's not available in jsdom
-    Element.prototype.scrollIntoView = vi.fn();
-
     // Setup interval mocking
     setupIntervalMocks();
   });
@@ -261,14 +258,18 @@ describe("Logs Component", () => {
       return [200, response];
     });
 
-    render(<Logs taskID="test-task-123" />);
+    const { container } = render(<Logs taskID="test-task-123" />);
 
     await waitFor(() => {
       expect(screen.getByText(/First log/)).toBeInTheDocument();
     });
 
-    // Clear the mock calls from initial render
-    Element.prototype.scrollIntoView.mockClear();
+    const logsTable = container.querySelector(".logs-table");
+    Object.defineProperties(logsTable, {
+      scrollHeight: { configurable: true, value: 500 },
+      clientHeight: { configurable: true, value: 100 },
+    });
+    logsTable.scrollTop = 400;
 
     // Trigger the interval callback manually
     await triggerIntervals();
@@ -278,8 +279,47 @@ describe("Logs Component", () => {
       expect(screen.getByText(/Second log/)).toBeInTheDocument();
     });
 
-    // Verify scrollIntoView was called
-    expect(Element.prototype.scrollIntoView).toHaveBeenCalledWith({ behavior: "smooth" });
+    expect(logsTable.scrollTop).toBe(400);
+  });
+
+  it("preserves the scroll position when new logs arrive while reading older entries", async () => {
+    let callCount = 0;
+    const responses = [
+      { logs: [{ ts: 1672531200, msg: "First log", level: "info" }] },
+      {
+        logs: [
+          { ts: 1672531200, msg: "First log", level: "info" },
+          { ts: 1672531260, msg: "Second log", level: "info" },
+        ],
+      },
+    ];
+
+    axiosMock.onGet("/api/v1/tasks/test-task-123/logs").reply(() => {
+      const response = responses[Math.min(callCount, responses.length - 1)];
+      callCount++;
+      return [200, response];
+    });
+
+    const { container } = render(<Logs taskID="test-task-123" />);
+
+    await waitFor(() => {
+      expect(screen.getByText(/First log/)).toBeInTheDocument();
+    });
+
+    const logsTable = container.querySelector(".logs-table");
+    Object.defineProperties(logsTable, {
+      scrollHeight: { configurable: true, value: 500 },
+      clientHeight: { configurable: true, value: 100 },
+    });
+    logsTable.scrollTop = 100;
+
+    await triggerIntervals();
+
+    await waitFor(() => {
+      expect(screen.getByText(/Second log/)).toBeInTheDocument();
+    });
+
+    expect(logsTable.scrollTop).toBe(100);
   });
 
   it("doesn't scroll if no new logs arrive", async () => {
@@ -293,16 +333,20 @@ describe("Logs Component", () => {
       return [200, sameResponse];
     });
 
-    render(<Logs taskID="test-task-123" />);
+    const { container } = render(<Logs taskID="test-task-123" />);
 
     await waitFor(() => {
       expect(screen.getByText(/Same log/)).toBeInTheDocument();
     });
 
-    const initialCallCount = callCount;
+    const logsTable = container.querySelector(".logs-table");
+    Object.defineProperties(logsTable, {
+      scrollHeight: { configurable: true, value: 500 },
+      clientHeight: { configurable: true, value: 100 },
+    });
+    logsTable.scrollTop = 100;
 
-    // Clear the mock calls from initial render
-    Element.prototype.scrollIntoView.mockClear();
+    const initialCallCount = callCount;
 
     // Trigger the interval callback manually
     await triggerIntervals();
@@ -312,8 +356,7 @@ describe("Logs Component", () => {
       expect(callCount).toBeGreaterThan(initialCallCount);
     });
 
-    // scrollIntoView should not be called since logs didn't change
-    expect(Element.prototype.scrollIntoView).not.toHaveBeenCalled();
+    expect(logsTable.scrollTop).toBe(100);
   });
 
   it("clears interval on unmount", async () => {

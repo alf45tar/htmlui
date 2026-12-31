@@ -8,10 +8,10 @@ import { useNavigate, useLocation } from "react-router";
 import { handleChange } from "../forms";
 import { PolicyEditor } from "../components/policy-editor/PolicyEditor";
 import { SnapshotEstimation } from "../components/SnapshotEstimation";
+import { PageHeader } from "../components/PageHeader";
 import { RequiredDirectory } from "../forms/RequiredDirectory";
 import { CLIEquivalent } from "../components/CLIEquivalent";
 import { errorAlert, redirect } from "../utils/uiutil";
-import { GoBackButton } from "../components/GoBackButton";
 import PropTypes from "prop-types";
 
 class SnapshotCreateInternal extends Component {
@@ -166,10 +166,7 @@ class SnapshotCreateInternal extends Component {
   render() {
     return (
       <>
-        <Form.Group className="mb-4">
-          <GoBackButton />
-        </Form.Group>
-        <h4 className="mb-4">New Snapshot</h4>
+        <PageHeader eyebrow="Snapshots" title="New Snapshot" backButton />
         <Row>
           <Col>
             {RequiredDirectory(this, null, "path", {

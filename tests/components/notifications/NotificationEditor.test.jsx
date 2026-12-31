@@ -62,19 +62,19 @@ describe("NotificationEditor", () => {
   it("renders list view when no profile is being edited", async () => {
     serverMock.onGet("/api/v1/notificationProfiles").reply(200, mockProfiles);
 
-    render(<NotificationEditor />);
+    const { container } = render(<NotificationEditor />);
 
     await waitFor(() => {
-      expect(screen.getByText("Profile")).toBeInTheDocument();
-      expect(screen.getByText("Method")).toBeInTheDocument();
-      expect(screen.getByText("Minimum Severity")).toBeInTheDocument();
-      expect(screen.getByText("Actions")).toBeInTheDocument();
+      expect(screen.getByRole("heading", { name: "Notification profiles" })).toBeInTheDocument();
+      expect(container.querySelectorAll(".notification-profile-card")).toHaveLength(2);
     });
 
     expect(screen.getByText("email-1")).toBeInTheDocument();
     expect(screen.getByText("pushover-1")).toBeInTheDocument();
     expect(screen.getByText("E-mail")).toBeInTheDocument();
     expect(screen.getByText("Pushover")).toBeInTheDocument();
+    expect(screen.getAllByText("Minimum Severity")).toHaveLength(2);
+    expect(screen.getByRole("group", { name: "Actions for email-1" })).toBeInTheDocument();
   });
 
   it("renders empty state when no profiles exist", async () => {

@@ -64,4 +64,24 @@ describe("Test appearance sizes", () => {
   test("Should offer a tiny appearance", () => {
     expect(screen.getByRole("option", { name: "tiny" }).value).toBe("fs-7");
   });
+
+  test("organizes appearance settings in matching cards", () => {
+    expect(document.querySelectorAll(".preferences-setting-card")).toHaveLength(3);
+    expect(screen.getByRole("combobox", { name: "Select theme" }).closest(".preferences-setting-card")).toBeTruthy();
+  });
+});
+
+describe("Preference category tabs", () => {
+  test("uses the shared category navigation and switches panels", async () => {
+    expect(screen.getByRole("heading", { level: 1, name: "Preferences" })).toBeTruthy();
+
+    const appearanceTab = screen.getByRole("tab", { name: "Appearance" });
+    const notificationsTab = screen.getByRole("tab", { name: "Notifications" });
+
+    expect(appearanceTab.closest(".category-tabs-nav")).toBeTruthy();
+    expect(appearanceTab.getAttribute("aria-selected")).toBe("true");
+
+    await userEvent.click(notificationsTab);
+    expect(notificationsTab.getAttribute("aria-selected")).toBe("true");
+  });
 });

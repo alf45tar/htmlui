@@ -1,6 +1,7 @@
 import React from "react";
 import { describe, test, expect, beforeEach, afterEach, vi } from "vitest";
 import { render, screen, waitFor } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { Task } from "../../src/pages/Task";
 import { UIPreferencesContext } from "../../src/contexts/UIPreferencesContext";
 import { setupAPIMock } from "../testutils/api-mocks";
@@ -21,7 +22,11 @@ vi.mock("react-router", async () => {
 
 // Mock the Logs component to avoid its complex implementation
 vi.mock("../../src/components/Logs", () => ({
-  Logs: ({ taskID }) => <div data-testid="logs-component">Logs for task {taskID}</div>,
+  Logs: ({ taskID, wrapLines }) => (
+    <div data-testid="logs-component" data-wrap-lines={wrapLines}>
+      Logs for task {taskID}
+    </div>
+  ),
 }));
 
 // Minimal UIPreferences context value
@@ -90,6 +95,8 @@ describe("Task component", () => {
       counters: {
         files: { value: 100, units: "files", level: "info" },
         bytes: { value: 1024000, units: "bytes", level: "info" },
+        "Hashed files": { value: 20, units: "files", level: "info" },
+        "Processed files": { value: 15, units: "files", level: "info" },
         errors: { value: 0, units: "errors", level: "error" },
       },
     };
@@ -99,15 +106,23 @@ describe("Task component", () => {
     renderTask();
 
     await waitFor(() => {
-      expect(screen.getByText(/Running for/)).toBeInTheDocument();
+      expect(screen.getByText("Running")).toBeInTheDocument();
       expect(screen.getByText(/50% complete/)).toBeInTheDocument();
       expect(screen.getByText("Snapshot: Backing up /home/user")).toBeInTheDocument();
     });
+    const statusItem = screen.getByText("Status").closest(".task-overview-item");
+    const durationItem = screen.getByText("Duration").closest(".task-overview-item");
+    expect(statusItem).not.toBe(durationItem);
 
     // Check counters are displayed
     expect(screen.getByText("files")).toBeInTheDocument();
     expect(screen.getByText("100")).toBeInTheDocument();
     expect(screen.getByText("bytes")).toBeInTheDocument();
+    const hashedGroup = screen.getByRole("heading", { name: "Hashed" }).closest(".task-counter-group");
+    const processedGroup = screen.getByRole("heading", { name: "Processed" }).closest(".task-counter-group");
+    expect(hashedGroup).toContainElement(screen.getByText("Hashed files"));
+    expect(processedGroup).toContainElement(screen.getByText("Processed files"));
+    expect(hashedGroup).not.toBe(processedGroup);
   });
 
   test("displays successful task", async () => {
@@ -129,7 +144,8 @@ describe("Task component", () => {
     renderTask();
 
     await waitFor(() => {
-      expect(screen.getByText(/Task succeeded after/)).toBeInTheDocument();
+      expect(screen.getByText("Succeeded")).toBeInTheDocument();
+      expect(screen.getByText("5m")).toBeInTheDocument();
       expect(screen.getByText("Maintenance: Repository maintenance")).toBeInTheDocument();
     });
   });
@@ -264,6 +280,14 @@ describe("Task component", () => {
       expect(screen.getByTestId("logs-component")).toBeInTheDocument();
       expect(screen.getByText("Logs for task 123")).toBeInTheDocument();
     });
+
+    const wrapLinesSwitch = screen.getByRole("checkbox", { name: "Wrap log lines" });
+    expect(wrapLinesSwitch).not.toBeChecked();
+    expect(screen.getByTestId("logs-component")).toHaveAttribute("data-wrap-lines", "false");
+
+    await userEvent.click(wrapLinesSwitch);
+
+    expect(screen.getByTestId("logs-component")).toHaveAttribute("data-wrap-lines", "true");
   });
 
   describe("omitzero field handling", () => {

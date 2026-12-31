@@ -16,7 +16,6 @@ export class Logs extends Component {
     this.fetchLog = this.fetchLog.bind(this);
     this.interval = window.setInterval(this.fetchLog, 3000);
     this.logsTableRef = React.createRef();
-    this.messagesEndRef = React.createRef();
     this.updateAvailableHeight = this.updateAvailableHeight.bind(this);
     this.scrollToBottom = this.scrollToBottom.bind(this);
   }
@@ -51,14 +50,22 @@ export class Logs extends Component {
       .get("/api/v1/tasks/" + this.props.taskID + "/logs")
       .then((result) => {
         let oldLogs = this.state.logs;
-        this.setState({
-          logs: result.data.logs,
-          isLoading: false,
-        });
+        const newLogs = result.data.logs;
+        const logsTable = this.logsTableRef.current;
+        const wasAtBottom = !logsTable || logsTable.scrollHeight - logsTable.clientHeight - logsTable.scrollTop <= 2;
+        const shouldScroll = wasAtBottom && this.lastMessage(oldLogs) !== this.lastMessage(newLogs);
 
-        if (this.lastMessage(oldLogs) !== this.lastMessage(result.data.logs)) {
-          this.scrollToBottom();
-        }
+        this.setState(
+          {
+            logs: newLogs,
+            isLoading: false,
+          },
+          () => {
+            if (shouldScroll) {
+              this.scrollToBottom();
+            }
+          },
+        );
       })
       .catch((error) => {
         redirect(error);
@@ -108,7 +115,6 @@ export class Logs extends Component {
       return;
     }
 
-    logsTable.style.height = "auto";
     const contentHeight = logsTable.scrollHeight;
     const viewport = window.visualViewport;
     const viewportBottomEdge = viewport ? viewport.offsetTop + viewport.height : window.innerHeight;
@@ -125,9 +131,9 @@ export class Logs extends Component {
   }
 
   scrollToBottom() {
-    const c = this.messagesEndRef.current;
-    if (c) {
-      c.scrollIntoView({ behavior: "smooth" });
+    const logsTable = this.logsTableRef.current;
+    if (logsTable) {
+      logsTable.scrollTop = Math.max(0, logsTable.scrollHeight - logsTable.clientHeight);
     }
   }
 
@@ -142,7 +148,7 @@ export class Logs extends Component {
 
     if (logs) {
       return (
-        <div className="logs-table" ref={this.logsTableRef}>
+        <div className={`logs-table${this.props.wrapLines ? " wrap-lines" : ""}`} ref={this.logsTableRef}>
           <Table size="sm" bordered hover>
             <tbody>
               {logs.map((v) => (
@@ -154,7 +160,6 @@ export class Logs extends Component {
               ))}
             </tbody>
           </Table>
-          <div ref={this.messagesEndRef} />
         </div>
       );
     }
@@ -165,4 +170,5 @@ export class Logs extends Component {
 
 Logs.propTypes = {
   taskID: PropTypes.string.isRequired,
+  wrapLines: PropTypes.bool,
 };

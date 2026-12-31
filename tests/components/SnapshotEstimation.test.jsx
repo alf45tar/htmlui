@@ -145,7 +145,7 @@ describe("SnapshotEstimation", () => {
 
       renderWithProviders(<SnapshotEstimation taskID="test-task-id" />);
 
-      await waitForLoadAndTriggerIntervals(/Bytes:/);
+      await waitForLoadAndTriggerIntervals(/Bytes/);
 
       // Check that spinner is present for running task
       expect(document.querySelector(".spinner-border")).toBeInTheDocument();
@@ -182,11 +182,16 @@ describe("SnapshotEstimation", () => {
       renderWithProviders(<SnapshotEstimation taskID="test-task-id" />);
 
       await waitFor(() => {
-        expect(screen.getByText(/Total Bytes:/)).toBeInTheDocument();
+        expect(screen.getByText("Total")).toBeInTheDocument();
       });
 
       // Check that spinner is not present for completed task
       expect(document.querySelector(".spinner-border")).not.toBeInTheDocument();
+      expect(screen.getByRole("region", { name: "Snapshot estimate details" })).toBeInTheDocument();
+      expect(screen.getByText("Bytes")).toBeInTheDocument();
+      expect(screen.getByText("Files")).toBeInTheDocument();
+      expect(screen.getByText("Directories")).toBeInTheDocument();
+      expect(screen.getByText("Errors")).toBeInTheDocument();
 
       // Check that cancel button is not present for completed task
       expect(screen.queryByText("Cancel")).not.toBeInTheDocument();
@@ -241,12 +246,42 @@ describe("SnapshotEstimation", () => {
       renderWithProviders(<SnapshotEstimation taskID="test-task-id" />);
 
       await waitFor(() => {
-        expect(screen.getByText(/FAILED Bytes:/)).toBeInTheDocument();
+        expect(screen.getByText("FAILED")).toBeInTheDocument();
       });
     });
   });
 
-  describe("Byte display formats", () => {
+  describe("Estimate number formatting", () => {
+    it("formats estimate counts with thousands separators", async () => {
+      const task = {
+        id: "test-task-id",
+        status: "SUCCESS",
+        counters: {
+          Bytes: { value: 1024000 },
+          "Excluded Bytes": { value: 0 },
+          Files: { value: 1234 },
+          "Excluded Files": { value: 2345 },
+          Directories: { value: 3456 },
+          "Excluded Directories": { value: 4567 },
+          Errors: { value: 5678 },
+          "Ignored Errors": { value: 6789 },
+        },
+      };
+
+      serverMock.onGet("/api/v1/tasks/test-task-id").reply(200, task);
+
+      renderWithProviders(<SnapshotEstimation taskID="test-task-id" />);
+
+      await waitFor(() => {
+        expect(screen.getByText("1,234")).toBeInTheDocument();
+        expect(screen.getByText("2,345")).toBeInTheDocument();
+        expect(screen.getByText("3,456")).toBeInTheDocument();
+        expect(screen.getByText("4,567")).toBeInTheDocument();
+        expect(screen.getByText("5,678")).toBeInTheDocument();
+        expect(screen.getByText("6,789")).toBeInTheDocument();
+      });
+    });
+
     it("displays bytes in base 10 format by default", async () => {
       const task = {
         id: "test-task-id",
@@ -426,7 +461,7 @@ describe("SnapshotEstimation", () => {
 
       await waitFor(
         () => {
-          expect(screen.getByText(/Total Bytes:/)).toBeInTheDocument();
+          expect(screen.getByText("Total")).toBeInTheDocument();
         },
         { timeout: 10000 },
       );
@@ -457,7 +492,7 @@ describe("SnapshotEstimation", () => {
 
       await waitFor(
         () => {
-          expect(screen.getByText(/Total Bytes:/)).toBeInTheDocument();
+          expect(screen.getByText("Total")).toBeInTheDocument();
         },
         { timeout: 10000 },
       );
@@ -486,7 +521,7 @@ describe("SnapshotEstimation", () => {
       );
 
       // Should not show counters section when counters are missing
-      expect(screen.queryByText(/Bytes:/)).not.toBeInTheDocument();
+      expect(screen.queryByText("Bytes")).not.toBeInTheDocument();
     });
   });
 

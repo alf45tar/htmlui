@@ -11,6 +11,7 @@ import Row from "react-bootstrap/Row";
 import { Link } from "react-router";
 import { handleChange } from "../forms";
 import KopiaTable from "../components/KopiaTable";
+import { PageHeader } from "../components/PageHeader";
 import { redirect } from "../utils/uiutil";
 import { taskStatusSymbol } from "../utils/taskutil";
 
@@ -134,6 +135,7 @@ export class Tasks extends Component {
 
     return (
       <>
+        <PageHeader eyebrow="Operations" title="Tasks" />
         <Form>
           <div className="list-actions">
             <Row>

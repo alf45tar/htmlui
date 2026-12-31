@@ -110,15 +110,18 @@ describe("Repository component - connected state", () => {
 
     await waitFor(() => {
       expect(screen.getByText("Connected To Repository")).toBeInTheDocument();
+      expect(screen.getByRole("status")).toHaveClass("repository-connection-indicator");
       expect(screen.getByDisplayValue("My Test Repository")).toBeInTheDocument();
-      expect(screen.getByDisplayValue("filesystem")).toBeInTheDocument();
-      expect(screen.getByDisplayValue("AES256-GCM-HMAC-SHA256")).toBeInTheDocument();
-      expect(screen.getByDisplayValue("BLAKE2B-256")).toBeInTheDocument();
-      expect(screen.getByDisplayValue("DYNAMIC-4M-BUZHASH")).toBeInTheDocument();
-      expect(screen.getByDisplayValue("10%")).toBeInTheDocument();
-      expect(screen.getByDisplayValue("REED-SOLOMON")).toBeInTheDocument();
-      expect(screen.getByDisplayValue("yes")).toBeInTheDocument();
-      expect(screen.getByDisplayValue("testuser@testhost")).toBeInTheDocument();
+      expect(screen.getByRole("textbox", { name: "Repository Description" })).toBeInTheDocument();
+      expect(screen.queryByText("Repository Description")).not.toBeInTheDocument();
+      expect(screen.getByText("filesystem")).toBeInTheDocument();
+      expect(screen.getByText("AES256-GCM-HMAC-SHA256")).toBeInTheDocument();
+      expect(screen.getByText("BLAKE2B-256")).toBeInTheDocument();
+      expect(screen.getByText("DYNAMIC-4M-BUZHASH")).toBeInTheDocument();
+      expect(screen.getByText("10%")).toBeInTheDocument();
+      expect(screen.getByText("REED-SOLOMON")).toBeInTheDocument();
+      expect(screen.getByText("yes")).toBeInTheDocument();
+      expect(screen.getByText("testuser@testhost")).toBeInTheDocument();
     });
 
     expect(mockContextValue.repositoryDescriptionUpdated).toHaveBeenCalledWith("My Test Repository");
@@ -146,7 +149,7 @@ describe("Repository component - connected state", () => {
     renderWithContext();
 
     await waitFor(() => {
-      expect(screen.getByDisplayValue("https://api.example.com")).toBeInTheDocument();
+      expect(screen.getByText("https://api.example.com")).toBeInTheDocument();
       // Should not display other config details when using API server
       expect(screen.queryByDisplayValue("filesystem")).not.toBeInTheDocument();
     });
@@ -226,8 +229,8 @@ describe("Repository component - connected state", () => {
     renderWithContext();
 
     await waitFor(() => {
-      expect(screen.getByDisplayValue("Disabled")).toBeInTheDocument();
-      expect(screen.getByDisplayValue("-")).toBeInTheDocument();
+      expect(screen.getByText("Disabled")).toBeInTheDocument();
+      expect(screen.getByText("-")).toBeInTheDocument();
     });
   });
 });

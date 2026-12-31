@@ -2,13 +2,12 @@ import axios from "axios";
 import React, { Component } from "react";
 import Badge from "react-bootstrap/Badge";
 import Button from "react-bootstrap/Button";
-import Col from "react-bootstrap/Col";
-import Row from "react-bootstrap/Row";
 import Form from "react-bootstrap/Form";
 import InputGroup from "react-bootstrap/InputGroup";
 import Spinner from "react-bootstrap/Spinner";
 import { handleChange } from "../forms";
 import { SetupRepository } from "../components/SetupRepository";
+import { PageHeader } from "../components/PageHeader";
 import { CLIEquivalent } from "../components/CLIEquivalent";
 import { cancelTask } from "../utils/taskutil";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
@@ -137,10 +136,11 @@ export class Repository extends Component {
     if (this.state.status.initTaskID) {
       return (
         <>
-          <h4>
+          <PageHeader eyebrow="Settings" title="Repository" />
+          <p>
             <Spinner animation="border" variant="primary" size="sm" />
             &nbsp;Initializing Repository...
-          </h4>
+          </p>
           {this.state.showLog ? (
             <>
               <Button size="sm" variant="light" onClick={() => this.setState({ showLog: false })}>
@@ -168,126 +168,119 @@ export class Repository extends Component {
     }
 
     if (this.state.status.connected) {
+      const repositoryDetails = this.state.status.apiServerURL
+        ? [{ label: "Server URL", value: this.state.status.apiServerURL }]
+        : [
+            { label: "Config File", value: this.state.status.configFile },
+            { label: "Provider", value: this.state.status.storage },
+            { label: "Encryption Algorithm", value: this.state.status.encryption },
+            { label: "Hash Algorithm", value: this.state.status.hash },
+            { label: "Splitter Algorithm", value: this.state.status.splitter },
+            { label: "Repository Format", value: this.state.status.formatVersion },
+            {
+              label: "Error Correction Overhead",
+              value: this.state.status.eccOverheadPercent > 0 ? this.state.status.eccOverheadPercent + "%" : "Disabled",
+            },
+            { label: "Error Correction Algorithm", value: this.state.status.ecc || "-" },
+            { label: "Internal Compression", value: this.state.status.supportsContentCompression ? "yes" : "no" },
+          ];
+
+      repositoryDetails.push({
+        label: "Connected as",
+        value: this.state.status.username + "@" + this.state.status.hostname,
+      });
+
       return (
         <>
-          <p className="text-success mb-1">
-            <FontAwesomeIcon icon={faCheck} style={{ marginRight: 4 }} />
-            <span>Connected To Repository</span>
-          </p>
-          <Form>
-            <Row>
-              <Form.Group as={Col}>
-                <InputGroup>
-                  <Form.Control
-                    autoFocus={true}
-                    isInvalid={!this.state.status.description}
-                    name="status.description"
-                    value={this.state.status.description}
-                    onChange={this.handleChange}
-                    size="sm"
-                  />
-                  <Button data-testid="update-description" size="sm" onClick={this.updateDescription} type="button">
-                    Update Description
-                  </Button>
-                  <Button data-testid="disconnect" size="sm" variant="danger" onClick={this.disconnect} type="button">
-                    Disconnect
-                  </Button>
-                </InputGroup>
-                <Form.Control.Feedback type="invalid">Description Is Required</Form.Control.Feedback>
-              </Form.Group>
-            </Row>
-            {this.state.status.readonly && (
-              <Row>
-                <Badge pill variant="warning">
-                  Repository is read-only
-                </Badge>
-              </Row>
-            )}
-          </Form>
-          <hr />
-          <Form className="repository-details">
-            {this.state.status.apiServerURL ? (
-              <>
-                <Row>
-                  <Form.Group as={Col}>
-                    <Form.Label className="required">Server URL</Form.Label>
-                    <Form.Control readOnly defaultValue={this.state.status.apiServerURL} />
+          <PageHeader
+            eyebrow="Settings"
+            title="Repository"
+            actions={
+              <span className="repository-connection-indicator" role="status">
+                <FontAwesomeIcon icon={faCheck} aria-hidden="true" />
+                <span>Connected To Repository</span>
+              </span>
+            }
+          />
+          <div className="repository-page-content">
+            <section className="repository-section card">
+              <div className="repository-section-heading">
+                <div>
+                  <h2>Description</h2>
+                  <p>Manage the repository description and connection.</p>
+                </div>
+                {this.state.status.readonly && (
+                  <Badge pill bg="warning" text="dark">
+                    Repository is read-only
+                  </Badge>
+                )}
+              </div>
+              <div className="repository-section-body">
+                <Form className="repository-description-form">
+                  <Form.Group controlId="repository-description">
+                    <InputGroup>
+                      <Form.Control
+                        aria-label="Repository Description"
+                        autoFocus={true}
+                        isInvalid={!this.state.status.description}
+                        name="status.description"
+                        value={this.state.status.description}
+                        onChange={this.handleChange}
+                        size="sm"
+                      />
+                      <Button data-testid="update-description" size="sm" onClick={this.updateDescription} type="button">
+                        Update Description
+                      </Button>
+                      <Button
+                        data-testid="disconnect"
+                        size="sm"
+                        variant="danger"
+                        onClick={this.disconnect}
+                        type="button"
+                      >
+                        Disconnect
+                      </Button>
+                    </InputGroup>
+                    <Form.Control.Feedback type="invalid">Description Is Required</Form.Control.Feedback>
                   </Form.Group>
-                </Row>
-              </>
-            ) : (
-              <>
-                <Row>
-                  <Form.Group as={Col}>
-                    <Form.Label className="required">Config File</Form.Label>
-                    <Form.Control readOnly defaultValue={this.state.status.configFile} />
-                  </Form.Group>
-                </Row>
-                <Row>
-                  <Form.Group as={Col}>
-                    <Form.Label className="required">Provider</Form.Label>
-                    <Form.Control readOnly defaultValue={this.state.status.storage} />
-                  </Form.Group>
-                  <Form.Group as={Col}>
-                    <Form.Label className="required">Encryption Algorithm</Form.Label>
-                    <Form.Control readOnly defaultValue={this.state.status.encryption} />
-                  </Form.Group>
-                  <Form.Group as={Col}>
-                    <Form.Label className="required">Hash Algorithm</Form.Label>
-                    <Form.Control readOnly defaultValue={this.state.status.hash} />
-                  </Form.Group>
-                  <Form.Group as={Col}>
-                    <Form.Label className="required">Splitter Algorithm</Form.Label>
-                    <Form.Control readOnly defaultValue={this.state.status.splitter} />
-                  </Form.Group>
-                </Row>
-                <Row>
-                  <Form.Group as={Col}>
-                    <Form.Label className="required">Repository Format</Form.Label>
-                    <Form.Control readOnly defaultValue={this.state.status.formatVersion} />
-                  </Form.Group>
-                  <Form.Group as={Col}>
-                    <Form.Label className="required">Error Correction Overhead</Form.Label>
-                    <Form.Control
-                      readOnly
-                      defaultValue={
-                        this.state.status.eccOverheadPercent > 0
-                          ? this.state.status.eccOverheadPercent + "%"
-                          : "Disabled"
-                      }
-                    />
-                  </Form.Group>
-                  <Form.Group as={Col}>
-                    <Form.Label className="required">Error Correction Algorithm</Form.Label>
-                    <Form.Control readOnly defaultValue={this.state.status.ecc || "-"} />
-                  </Form.Group>
-                  <Form.Group as={Col}>
-                    <Form.Label className="required">Internal Compression</Form.Label>
-                    <Form.Control readOnly defaultValue={this.state.status.supportsContentCompression ? "yes" : "no"} />
-                  </Form.Group>
-                </Row>
-              </>
-            )}
-            <Row>
-              <Form.Group as={Col}>
-                <Form.Label className="required">Connected as:</Form.Label>
-                <Form.Control readOnly defaultValue={this.state.status.username + "@" + this.state.status.hostname} />
-              </Form.Group>
-            </Row>
-          </Form>
-          <Row>
-            <Col>&nbsp;</Col>
-          </Row>
-          <Row>
-            <Col xs={12}>
+                </Form>
+              </div>
+            </section>
+            <section className="repository-section card">
+              <div className="repository-section-heading">
+                <div>
+                  <h2>Repository details</h2>
+                  <p>Configuration and connection information.</p>
+                </div>
+              </div>
+              <div className="repository-section-body">
+                <div className="repository-details-grid">
+                  {repositoryDetails.map((detail) => (
+                    <div
+                      className={`repository-detail-item${detail.label === "Config File" ? " repository-detail-config-file" : ""}`}
+                      key={detail.label}
+                    >
+                      <span className="repository-detail-label">{detail.label}</span>
+                      <strong>{detail.value}</strong>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </section>
+            <div className="repository-cli">
               <CLIEquivalent command="repository status" />
-            </Col>
-          </Row>
+            </div>
+          </div>
         </>
       );
     }
 
-    return <SetupRepository />;
+    return (
+      <>
+        <PageHeader eyebrow="Settings" title="Repository" />
+        <SetupRepository />
+      </>
+    );
   }
 }
 

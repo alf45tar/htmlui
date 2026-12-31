@@ -8,6 +8,7 @@ import Row from "react-bootstrap/Row";
 import Col from "react-bootstrap/Col";
 import Spinner from "react-bootstrap/Spinner";
 import { DirectoryItems } from "../components/DirectoryItems";
+import { PageHeader } from "../components/PageHeader";
 import { CLIEquivalent } from "../components/CLIEquivalent";
 import { DirectoryBreadcrumbs } from "../components/DirectoryBreadcrumbs";
 import PropTypes from "prop-types";
@@ -142,6 +143,7 @@ class SnapshotDirectoryInternal extends Component {
 
     return (
       <>
+        <PageHeader eyebrow="Snapshots" title="Snapshot Directory" />
         <DirectoryBreadcrumbs />
         <Row>
           <Col xs="auto">

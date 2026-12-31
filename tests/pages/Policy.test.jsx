@@ -210,7 +210,7 @@ describe("Policy Component", () => {
       renderPolicyWithRouter(["/policy?userName=test&host=localhost&path=/home"]);
 
       // Check for header section
-      const header = screen.getByRole("heading", { level: 4 });
+      const header = screen.getByRole("heading", { level: 1 });
       expect(header).toBeInTheDocument();
 
       // Check for PolicyEditor
@@ -223,7 +223,7 @@ describe("Policy Component", () => {
     test("header contains go back button and policy type name", () => {
       renderPolicyWithRouter(["/policy?userName=user&host=host&path=/path"]);
 
-      const header = screen.getByRole("heading", { level: 4 });
+      const header = screen.getByRole("heading", { level: 1 }).closest(".page-header");
       expect(header).toContainElement(screen.getByTestId("go-back-button"));
       expect(header).toHaveTextContent("Directory: user@host:/path");
     });

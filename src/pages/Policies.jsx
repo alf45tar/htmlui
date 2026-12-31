@@ -13,6 +13,7 @@ import { handleChange } from "../forms";
 import { OptionalDirectory } from "../forms/OptionalDirectory";
 import KopiaTable from "../components/KopiaTable";
 import { CLIEquivalent } from "../components/CLIEquivalent";
+import { PageHeader } from "../components/PageHeader";
 import { compare, formatOwnerName } from "../utils/formatutils";
 import { redirect } from "../utils/uiutil";
 import { checkPolicyPath, policyEditorURL } from "../utils/policyutil";
@@ -290,6 +291,7 @@ export class PoliciesInternal extends Component {
 
     return (
       <>
+        <PageHeader eyebrow="Backup configuration" title="Policies" />
         {!this.state.editorTarget && (
           <div className="list-actions">
             <Form onSubmit={this.editPolicyForPath}>

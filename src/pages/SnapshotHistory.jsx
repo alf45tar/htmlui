@@ -12,7 +12,7 @@ import { CLIEquivalent } from "../components/CLIEquivalent";
 import { compare, formatCount, objectLink, parseQuery, rfc3339TimestampForDisplay } from "../utils/formatutils";
 import { errorAlert, redirect, sizeWithFailures } from "../utils/uiutil";
 import { sourceQueryStringParams } from "../utils/policyutil";
-import { GoBackButton } from "../components/GoBackButton";
+import { PageHeader } from "../components/PageHeader";
 import { faSync, faThumbtack } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import Modal from "react-bootstrap/Modal";
@@ -459,9 +459,9 @@ class SnapshotHistoryInternal extends Component {
 
     return (
       <>
+        <PageHeader eyebrow="Snapshots" title="Snapshot History" backButton />
         <Row>
           <Col>
-            <GoBackButton />
             {snapshots.length > 0 &&
               (selectedElements.length < snapshots.length ? (
                 <Button size="sm" variant="primary" onClick={this.selectAll}>

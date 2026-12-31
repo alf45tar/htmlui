@@ -11,6 +11,7 @@ import Row from "react-bootstrap/Row";
 import Spinner from "react-bootstrap/Spinner";
 import { Link } from "react-router";
 import KopiaTable from "../components/KopiaTable";
+import { PageHeader } from "../components/PageHeader";
 import { compare, formatOwnerName, sizeDisplayName } from "../utils/formatutils";
 import { errorAlert, redirect, sizeWithFailures } from "../utils/uiutil";
 import { policyEditorURL, sourceQueryStringParams } from "../utils/policyutil";
@@ -373,37 +374,36 @@ export class Snapshots extends Component {
 
     return (
       <>
+        <PageHeader eyebrow="Backup & Restore" title="Snapshots" />
         <div className="list-actions">
           <Row>
-            {this.state.multiUser && (
-              <>
-                <Col xs="auto">
-                  <Dropdown>
-                    <Dropdown.Toggle size="sm" variant="primary" id="dropdown-basic">
-                      <FontAwesomeIcon icon={faUserFriends} />
-                      &nbsp;{this.state.selectedOwner}
-                    </Dropdown.Toggle>
-
-                    <Dropdown.Menu>
-                      <Dropdown.Item onClick={() => this.selectOwner(localSnapshots)}>{localSnapshots}</Dropdown.Item>
-                      <Dropdown.Item onClick={() => this.selectOwner(allSnapshots)}>{allSnapshots}</Dropdown.Item>
-                      <Dropdown.Divider />
-                      {uniqueOwners.map((v) => (
-                        <Dropdown.Item key={v} onClick={() => this.selectOwner(v)}>
-                          {v}
-                        </Dropdown.Item>
-                      ))}
-                    </Dropdown.Menu>
-                  </Dropdown>
-                </Col>
-              </>
-            )}
             <Col xs="auto">
               <Button data-testid="new-snapshot" size="sm" variant="primary" href="/snapshots/new">
                 New Snapshot
               </Button>
             </Col>
             <Col></Col>
+            {this.state.multiUser && (
+              <Col xs="auto">
+                <Dropdown>
+                  <Dropdown.Toggle size="sm" variant="primary" id="dropdown-basic">
+                    <FontAwesomeIcon icon={faUserFriends} />
+                    &nbsp;{this.state.selectedOwner}
+                  </Dropdown.Toggle>
+
+                  <Dropdown.Menu>
+                    <Dropdown.Item onClick={() => this.selectOwner(localSnapshots)}>{localSnapshots}</Dropdown.Item>
+                    <Dropdown.Item onClick={() => this.selectOwner(allSnapshots)}>{allSnapshots}</Dropdown.Item>
+                    <Dropdown.Divider />
+                    {uniqueOwners.map((v) => (
+                      <Dropdown.Item key={v} onClick={() => this.selectOwner(v)}>
+                        {v}
+                      </Dropdown.Item>
+                    ))}
+                  </Dropdown.Menu>
+                </Dropdown>
+              </Col>
+            )}
             <Col xs="auto">
               <Button size="sm" title="Synchronize" variant="primary">
                 {this.state.isRefreshing ? (
